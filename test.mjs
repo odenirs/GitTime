@@ -35,6 +35,8 @@ test('Painel, avanço, retorno, velocidade, zoom e fim do replay em DOM simulado
   let step,delay
   globalThis.window={setTimeout(fn,ms){step=fn; delay=ms;return 0}}
   get('select').value='1'
+  // O DOM simulado não oferece uma superfície de desenho.
+  get('#canopy').getContext = () => null
   const clean=mountTree(root,commits)
   try{
     assert.equal(get('output').textContent,'12 / 12')

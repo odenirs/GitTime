@@ -121,7 +121,7 @@ function display(root:HTMLElement,data:Commit[],source:HistoryData|undefined,sho
   const load=el<HTMLButtonElement>('#load')
   const primary=(i:number)=>source?data[i].lane===0:data[i].branch==='main'
   const spine=points.filter((_,i)=>i===0||primary(i))
-  if(canopy.getContext) drawCanopy(canopy,seed,spine,data.length)
+  drawCanopy(canopy, seed, spine, data.length)
   function refreshEffects(){
     root.classList.toggle('still',!effects)
     fx.setAttribute('aria-pressed',String(effects))
