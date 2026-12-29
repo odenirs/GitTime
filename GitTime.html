@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitTime · Árvore do Tempo</title>
+<style>:root{color-scheme:dark;--mint:#58f5b5;--border:#23413e;font:16px 'Geist','Segoe UI',Arial,sans-serif;color:#f2fff9;background:#03090b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 44% 57% at 65% 45%,#0b3334,transparent),radial-gradient(ellipse 31% 43% at 87% 37%,#16152f70,transparent)}
+#root>div,#root:has(>header){width:min(94%,1400px);margin:auto;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer,header strong,.buttons,button,.file{display:flex;align-items:center}
+header{gap:28px;padding:22px 0;border-bottom:1px solid var(--border);color:#a4b7bb;font-size:14px}
+header strong{gap:9px;color:#f4fffc;font-size:22px;letter-spacing:-.8px}
+header svg,label,em{color:var(--mint)}
+small{margin-left:auto;color:#9bdac6;background:#0a201b;padding:6px 12px;border-radius:18px}
+main{display:grid;grid-template-columns:36% 64%;align-items:center}
+section{padding:0 0 0 7%}
+label,code,output,.node text{font:14px 'Geist Mono',monospace}
+label{letter-spacing:1.8px;font-size:11px}
+h1{font-size:clamp(32px,4vw,68px);letter-spacing:-.06em;line-height:1.05;margin:16px 0 40px}
+h2{font-size:clamp(18px,1.6vw,26px);font-weight:550;letter-spacing:-.025em;margin:10px 0}
+code{color:#91dded}
+p{font-size:14px;color:#b2c9c8;margin:8px 0 22px}
+#canvas{position:relative;display:flex;justify-content:center;overflow:hidden}
+#tree{display:block;width:100%;height:clamp(430px,72svh,850px);overflow:visible}
+.node{cursor:pointer;outline:none;filter:drop-shadow(0 0 6px currentColor)}
+.node text{font-size:17px;filter:none}
+.ring{opacity:0}
+.active .ring,.node:focus-visible .ring,.node:hover .ring{opacity:1;stroke-width:2}
+.node:focus-visible .ring{stroke:white;stroke-dasharray:4}
+#zoom{position:absolute;right:0;bottom:6%;display:grid;gap:5px}
+button,select{background:#0a1b1d;border:1px solid var(--border);cursor:pointer;color:#e5fff8;border-radius:10px;padding:10px;justify-content:center;font:inherit}
+button:hover,select:hover{border-color:var(--mint)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#play,#details,#copy{background:var(--mint);color:#032019;border-color:transparent;font-weight:600}
+#details,#copy{gap:20px;padding:12px 18px;font-size:14px}
+footer{gap:24px;border-top:1px solid var(--border);padding:22px 0}
+.buttons{gap:8px}
+input{accent-color:var(--mint);flex:1;min-width:0;cursor:pointer}
+output{white-space:nowrap}
+dialog{width:min(94%,460px);border:1px solid #37635c;border-radius:20px;background:#071517;padding:30px;color:white}
+dialog::backdrop{background:#02090bbf}
+#close{margin-left:auto}
+.file{padding:13px 0;border-top:1px solid var(--border);gap:10px}
+.file code{overflow-wrap:anywhere}
+em{margin-left:auto}
+i{color:#ffaca3}
+em,i{font:14px monospace}
+#copy{margin-top:16px}
+@media(max-width:760px){
+ body{background:radial-gradient(ellipse 55% 30% at 50% 41%,#0d3637,transparent)}
+ header{padding:15px 0;font-size:12px;gap:10px}
+ header strong{font-size:17px;gap:5px}
+ small{font-size:10px;padding:5px}
+ main{display:flex;flex-direction:column;justify-content:center}
+ section{display:contents}
+ section label{display:none}
+ h1{margin:16px 0 0;font-size:28px}
+ #canvas{width:100%;height:clamp(295px,45svh,530px)}
+ #tree{height:100%}
+ #zoom{bottom:2%;display:flex;gap:3px}
+ #zoom button{padding:6px}
+ #summary{order:2;text-align:center;margin-top:8px}
+ #details{order:3;margin-bottom:14px}
+ h2{margin:5px 0}
+ p{margin:6px 0 10px}
+ footer{gap:10px;display:grid;grid-template-columns:1fr auto auto;padding:12px 0}
+ input{grid-column:1/-1;grid-row:1;width:100%}
+ .buttons{gap:5px}
+ select{font-size:14px;padding:8px}
+ dialog{margin:auto auto 0;width:100%;max-width:none;padding:18px;border-radius:20px 20px 0 0}
+}
+.repo{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#open{font-size:.9rem;padding:10px 16px}
+header small{font-size:.8rem}
+h2,p,code{overflow-wrap:anywhere}
+label{font-size:.82rem}
+#summary h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#summary p,dialog p{font-size:1rem;line-height:1.5}
+dialog{max-height:86svh}
+dialog:not(#picker){margin-right:4%;margin-left:auto}
+#picker{width:min(94%,440px)}
+#cancel{margin-left:auto}
+#picker label{font-size:.9rem;letter-spacing:0}
+#picker input{display:block;background:#020b0d;color:#effffe;width:100%;padding:14px;margin:10px 0;border:1px solid #40635f;border-radius:8px;font:inherit}
+#notice{color:#f8d890;font-size:.92rem;line-height:1.45;margin:10px 0}
+#load,#demo{width:100%;margin-top:12px;padding:13px}
+#load{background:var(--mint);color:#062a20;font-weight:bold}
+a{display:inline-block;margin:16px 0;color:var(--mint)}
+#sky{pointer-events:none;transition:opacity .45s}
+.node text{stroke:#051519;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){
+ .node{animation:appear .27s ease-out}
+ @keyframes appear{from{opacity:0}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){#sky{transition:none}}
+@media(max-width:760px){
+ header{flex-wrap:wrap;justify-content:space-between;gap:6px 12px}
+ header .repo{order:3;width:60%;font-size:.85rem}
+ header small{order:4}
+ #open{padding:8px 10px}
+ section label{display:block;font-size:.75rem;margin-top:16px;letter-spacing:.8px}
+ h1{margin-top:5px}
+ #summary p{font-size:.9rem}
+ dialog:not(#picker),#picker{margin: auto auto 0;width:100%}
+ .node text{font-size:20px}
+}
+</style></head>
+<body><div id="root"></div><script type="module" >
+                                                              
+                      
+                                                                       
+                                                                              
+                                     
+ 
+                                                                        
+            
+                                     
+                                                                                                
+ 
+const limit=16
+
+export function parseRepo(input       ) {
+  const name=input.trim().replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'').replace(/\.git$/i,'')
+  if(!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/.test(name) || /^\.{1,2}$/.test(name.split('/')[1]))
+    throw Error('Use dono/projeto ou a URL inicial do repositório no GitHub.')
+  return name
+}
+
+async function request(path       ,signal            ){
+  let res         
+  try{
+    res=await fetch('https://api.github.com/repos/'+path,{
+      headers:{Accept:'application/vnd.github+json'},credentials:'omit',
+      signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])
+    })
+  }catch{
+    throw Error('Sem resposta do GitHub. Confira sua conexão e tente novamente.')
+  }
+  if(res.status===404) throw Error('Repositório ou commit indisponível. Confira se o projeto é público.')
+  if(res.status===409) throw Error('O repositório está vazio ou não tem histórico disponível.')
+  if(res.status===429 || (res.status===403 && res.headers.get('x-ratelimit-remaining')==='0'))
+    throw Error('O limite de consultas do GitHub foi atingido. Tente mais tarde.')
+  if(!res.ok) throw Error('O GitHub não permitiu a consulta (HTTP '+res.status+').')
+  return res
+}
+
+// Ordenação topológica. A data, por si só, não garante que um pai preceda o filho.
+export function normalize(repo       ,rows      )             {
+  if(!Array.isArray(rows)||!rows.length) throw Error('Nenhum commit encontrado.')
+  const sample=rows.slice(0,limit)
+  const byId=new Map(sample.map(r=>[r.sha,r]))
+  if(byId.size!==sample.length || sample.some(r=>!/^[a-f0-9]{40}$/i.test(r.sha)))
+    throw Error('Histórico inválido.')
+  let partial=rows.length>limit
+  const commits         =[]
+  const done=new Set        (),visiting=new Set        ()
+  const lanes=new Map               ()
+  let nextLane=1
+  // A primeira linha segue o primeiro pai. Outras linhas são visuais, não nomes de branches.
+  function track(row              ,lane       ) {
+    while(row && !lanes.has(row.sha)){
+      lanes.set(row.sha,lane)
+      row=byId.get(row.parents[0]?.sha)
+    }
+  }
+  track(sample[0],0)
+  for(const row of sample) {
+    if(!lanes.has(row.sha)) track(row,nextLane++)
+    for(const p of row.parents.slice(1)) if(!lanes.has(p.sha)) track(byId.get(p.sha),nextLane++)
+  }
+  function visit(r    ){
+    if(done.has(r.sha)) return
+    if(visiting.has(r.sha)) throw Error('Ciclo inesperado no histórico.')
+    visiting.add(r.sha)
+    const parents         =[]
+    for(const {sha} of r.parents){
+      const parent=byId.get(sha)
+      if(parent){visit(parent);parents.push(sha)}
+      else partial=true
+    }
+    const lane=lanes.get(r.sha) 
+    const author=r.commit.author??r.commit.committer
+    commits.push({id:r.sha,parents,author:author?.name||'Autor desconhecido',
+      date:author?.date?.slice(0,10)||'Sem data',lane,branch:lane?'linha '+lane:'principal',
+      message:r.commit.message.split('\n')[0]||'Sem mensagem',merge:r.parents.length>1,files:[]})
+    visiting.delete(r.sha)
+    done.add(r.sha)
+  }
+  for(const row of sample.slice().reverse()) visit(row)
+  return {repo,commits,partial}
+}
+
+export async function fetchHistory(name       ,signal            ) {
+  const repo=parseRepo(name)
+  const res=await request(repo+'/commits?per_page='+(limit+1),signal)
+  return normalize(repo,await res.json())
+}
+
+export async function fetchFiles(repo       ,c       ,signal            ){
+  if(c.loaded) return
+  const res=await request(parseRepo(repo)+'/commits/'+c.id,signal)
+  const body=await res.json()
+  if(body.sha!==c.id || !Array.isArray(body.files)) throw Error('Lista de arquivos indisponível.')
+  c.files=body.files.map((file                                                    )=>({
+    path:String(file.filename),added:Number(file.additions),removed:Number(file.deletions)
+  }))
+  c.moreFiles=Boolean(res.headers.get('link')?.includes('rel="next"'))
+  c.loaded=true
+}
+
+export function layout(commits         ) {
+  const seen = new Map               ()
+  return commits.map((c,i) => {
+    if (seen.has(c.id)) throw Error('Identificador repetido')
+    const links = c.parents.map(id => {
+      const p = seen.get(id)
+      if (p === undefined) throw Error('Pai ausente ou fora de ordem')
+      return p
+    })
+    seen.set(c.id,i)
+    const lane=c.lane??(c.branch==='main'?0:1)
+    const offset=[120,-120,188,-188,64,-64]
+    const x = lane===0 ? 261+18*Math.sin(i*1.3) : 261+offset[(lane-1)%offset.length]+16*Math.sin(i*1.3)
+    const y = 494-437*i/Math.max(1,commits.length-1)
+    return {x,y,links}
+  })
+}
+
+const esc = (s       ) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const pad = (n       ) => String(n).padStart(2,'0')
+const date = (c       ) => c.date.split('-').reverse().join('/')
+const icons                       = {
+  play:'M6 4L20 12L6 20Z', pause:'M8 5V19M16 5V19', prev:'M17 5L9 12L17 19M6 5V19',
+  next:'M7 5L15 12L7 19M18 5V19', fit:'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15',
+  plus:'M5 12H19M12 5V19', minus:'M5 12H19', close:'M5 5L19 19M5 19L19 5',
+  branch:'M6 5V19M6 14Q18 14 18 6M4 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M16 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'
+}
+function icon(name       ) {
+  return `<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`
+}
+function button(id       ,label       ) {
+  return `<button id="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`
+}
+
+// Fios decorativos sem marcadores. Só os caminhos de dados recebem pontos.
+function sky() {
+  let seed=263
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+  let result=''
+  for(let i=0;i<460;i++)
+    result+=`<circle cx="${rand()*920-180}" cy="${rand()*560}" fill="#bbffef" r="${rand()*1.2}" opacity="${rand()*.72}"/>`
+  for(const side of [-1,1]) for(let i=0;i<72;i++){
+    const x=263+side*(45+rand()*230), y=25+rand()*155+Math.pow((x-263)/265,2)*115
+    const mid=265+side*(12+rand()*66)
+    const color=side<0?'#58f5b5':'#68dfed'
+    result+=`<path d="M261 494 C${mid} 402 ${231+rand()*69} 383 ${mid} ${y+110} S${x-side*22} ${y+104} ${x} ${y}" fill="none" stroke="${color}" opacity="${.05+rand()*.32}" stroke-width="${.35+rand()*.8}"/>
+    <path d="M261 494 Q${227+rand()*72} 526 ${x} ${519+rand()*47}" stroke="${color}" opacity=".13" fill="none"/>`
+  }
+  for(const side of [-1,1]) {
+    result+=`<path d="M261 414 C${261+side*28} 288 ${261+side*138} 204 ${261+side*65} 107" fill="none" stroke="#f8d890" opacity=".49" stroke-width="1.25"/>`
+  }
+  return result
+}
+
+export function mountTree(root            , demo         ) {
+  let dispose=()=>{}
+  const show=(source             )=>{
+    dispose()
+    dispose=display(root,source?.commits??demo,source,show)
+  }
+  show()
+  return ()=>dispose()
+}
+
+function display(root            ,data         ,source                      ,show                            ) {
+  let pending                          
+  let fileRequest                          
+  const repo=source?.repo??'odenirs/portfolio'
+  const last=data.length-1, points=layout(data)
+  let index=last, zoom=1, playing=false, timer=0
+  root.innerHTML=`
+    <header><strong>${icon('branch')}GitTime</strong><span class="repo">${esc(repo)}</span><small>${source?'GitHub':'Demonstração'}</small><button id="open">Abrir repositório</button></header>
+    <main>
+      <section><label>${source?.partial?'HISTÓRICO PARCIAL':'HISTÓRICO DO PROJETO'} · ${data.length} ${data.length===1?'COMMIT':'COMMITS'}</label><h1>Árvore do Tempo</h1>
+        <div id="summary" aria-live="polite"></div>
+        <button id="details">Ver commit</button>
+      </section>
+      <div id="canvas">
+        <svg id="tree" viewBox="0 0 550 560" aria-label="Árvore de commits" role="group">
+          <g id="sky" aria-hidden="true">${sky()}</g><g id="edges"></g><g id="nodes"></g>
+        </svg>
+        <div id="zoom">${button('plus','Aproximar')}${button('minus','Afastar')}${button('fit','Enquadrar árvore')}</div>
+      </div>
+    </main>
+    <footer><div class="buttons">${button('prev','Anterior')}${button('play','Reproduzir')}${button('next','Próximo')}</div>
+      <input type="range" min="0" max="${last}" aria-label="Posição no histórico">
+      <output></output>
+      <select aria-label="Velocidade"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    </footer>
+    <dialog aria-labelledby="heading">${button('close','Fechar detalhes')}<article></article><button id="copy">Copiar ID</button></dialog>
+    <dialog id="picker" aria-labelledby="pickTitle">
+      <button id="cancel" aria-label="Fechar busca">${icon('close')}</button>
+      <h2 id="pickTitle">Explorar um repositório</h2>
+      <p>Veja até 16 commits recentes da linha principal e dos caminhos integrados a ela.</p>
+      <form>
+        <label for="url">Repositório público do GitHub</label>
+        <input id="url" required placeholder="dono/projeto" spellcheck="false" autocapitalize="off" autocomplete="off">
+        <div id="notice" role="status"></div>
+        <button id="load" type="submit">Explorar</button>
+      </form>
+      <button id="demo">Usar demonstração offline</button>
+    </dialog>`
+  const el =                                (s       ) => root.querySelector   (s) 
+  const slider=el                  ('input'), speed=el                   ('select')
+  const dialog=el                   ('dialog')
+  const tree=el               ('#tree')
+  const picker=el                   ('#picker')
+  const field=el                  ('#url')
+  const notice=el('#notice')
+  const load=el                   ('#load')
+  const primary=(i       )=>source?data[i].lane===0:data[i].branch==='main'
+  el('#open').onclick=()=>{
+    select(index)
+    notice.textContent=''
+    picker.showModal()
+    field.focus()
+  }
+  el('#cancel').onclick=()=>picker.close()
+  picker.onclose=()=>{pending?.abort();load.disabled=false}
+  el('#demo').onclick=()=>{picker.close();show()}
+  el('form').onsubmit=async event=>{
+    event.preventDefault()
+    if(load.disabled) return
+    pending=new AbortController()
+    const signal=pending.signal
+    notice.textContent='Consultando o GitHub…'
+    load.disabled=true
+    try{
+      const result=await fetchHistory(field.value,signal)
+      if(signal.aborted) return
+      picker.close()
+      show(result)
+    }catch(error){
+      if(!signal.aborted) notice.textContent=error instanceof Error?error.message:'Não foi possível abrir este projeto.'
+    }finally{if(!signal.aborted) load.disabled=false}
+  }
+  el('#edges').innerHTML=points.map(({x,y,links},i)=>links.map(p=>{
+    const a=points[p], mid=(a.y+y)/2
+    const color=primary(i) && primary(p)?'#58f5b5':'#68dfed'
+    const path=`M${a.x} ${a.y} C${a.x} ${mid} ${x} ${mid} ${x} ${y}`
+    return `<g data-to="${i}" stroke="${color}" fill="none"><path d="${path}" opacity=".12" stroke-width="10"/><path d="${path}" stroke-width="2.8"/></g>`
+  }).join('')).join('')
+  el('#nodes').innerHTML=points.map(({x,y,links},i)=>{
+    const c=data[i]
+    const tag=source?(i===0&&source.partial?'início do período':c.merge?'merge':i===last?'atual':i===0?'início':''):
+      c.tag || (links.length>1?'merge':i===6?'main':i===7?c.branch:i===0?'início':'')
+    const right=source?x<250:!!c.tag || c.branch!=='main'
+    return `<g class="node" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Commit ${i+1}, ${esc(c.message).replaceAll('"','&quot;')}" style="color:${c.tag?'#f8d890':primary(i)?'#58f5b5':'#68dfed'}">
+    <title>${esc(c.message)}</title><circle r="${last>12?14:19}" fill="transparent"/><circle class="ring" r="15" fill="none" stroke="currentColor"/>
+    <circle r="8" fill="#072221" stroke="currentColor" stroke-width="2"/><circle r="4" fill="white"/>
+    <text y="5" x="${right?25:-25}" text-anchor="${right?'start':'end'}" fill="currentColor">${esc(tag)}</text></g>`
+  }).join('')
+  const nodes=root.querySelectorAll             ('.node')
+  function render() {
+    const c=data[index]
+    nodes.forEach((node,i)=>{
+      node.style.display=i>index?'none':''
+      node.classList.toggle('active',index===i)
+    })
+    root.querySelectorAll             ('[data-to]').forEach(g=>g.style.display=Number(g.dataset.to)>index?'none':'')
+    el('#sky').style.opacity=String(.16+.84*index/Math.max(1,last))
+    const {x,y}=points[index]
+    tree.setAttribute('viewBox',`${x*(1-1/zoom)} ${y*(1-1/zoom)} ${550/zoom} ${560/zoom}`)
+    el('#summary').innerHTML=`<code>${esc(c.branch)} · ${esc(c.id.slice(0,7))}</code><h2>${esc(c.message.slice(0,150))}</h2><p>${esc(c.author)} · ${esc(date(c))}</p>`
+    slider.value=String(index)
+    slider.setAttribute('aria-valuetext',`Commit ${index+1} de ${data.length}`)
+    el('output').textContent=pad(index+1)+' / '+pad(data.length)
+    el                   ('#prev').disabled=index===0
+    el                   ('#next').disabled=index===last
+    el                   ('#play').disabled=last===0
+    slider.disabled=last===0
+    el('#play').innerHTML=icon(playing?'pause':'play')
+    el('#play').title=playing?'Pausar':index===last?'Reproduzir do início':'Reproduzir'
+    el('#play').setAttribute('aria-label',el('#play').title)
+  }
+  function select(pos       ,run=false){
+    clearTimeout(timer)
+    index=Math.max(0,Math.min(pos,last))
+    playing=run && index<last
+    render()
+    if(playing) timer=window.setTimeout(()=>select(index+1,true),1400/Number(speed.value))
+  }
+  function details(c       ,i       ,body       ) {
+    el('article').innerHTML=`<label>COMMIT ${pad(i+1)} · ${esc(c.id.slice(0,7))}</label>
+      <h2 id="heading">${esc(c.message)}</h2>
+      <p>${esc(c.author)} · ${esc(date(c))} · ${esc(c.branch)}</p>
+      ${body}
+      ${source?'<a target="_blank" rel="noopener noreferrer" href="https://github.com/'+repo+'/commit/'+c.id+'">Abrir no GitHub</a>':''}`
+  }
+  async function openCommit(i       ){
+    select(i)
+    const c=data[i]
+    el('#copy').textContent='Copiar ID'
+    fileRequest?.abort()
+    fileRequest=new AbortController()
+    const signal=fileRequest.signal
+    details(c,i,'<p>Carregando arquivos…</p>')
+    dialog.showModal()
+    dialog.scrollTop=0
+    if(source && !c.loaded){
+      try{
+        await fetchFiles(repo,c,signal)
+        if(signal.aborted) return
+      }catch(error){
+        if(!signal.aborted) details(c,i,'<p>'+esc(error instanceof Error?error.message:'Falha ao consultar os arquivos.')+'</p>')
+        return
+      }
+    }
+    const total=(key                  )=>c.files.reduce((n,f)=>n+f[key],0)
+    details(c,i,`${c.moreFiles?'<p>Lista parcial. Contagens referentes aos arquivos exibidos.</p>':''}
+      <div class="file"><b>${c.files.length} ${c.files.length===1?'arquivo':'arquivos'}</b><em>+${total('added')}</em><i>−${total('removed')}</i></div>
+      ${c.files.map(f=>`<div class="file"><code>${esc(f.path)}</code><em>+${f.added}</em><i>−${f.removed}</i></div>`).join('')}`)
+  }
+  dialog.onclose=()=>fileRequest?.abort()
+  nodes.forEach((node,i)=>{
+    node.addEventListener('click',()=>openCommit(i))
+    node.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' '){event.preventDefault();openCommit(i)}
+    })
+  })
+  el('#details').onclick=()=>openCommit(index)
+  el('#close').onclick=()=>dialog.close()
+  el('#copy').onclick=async()=>{
+    const id=data[index].id
+    try {await navigator.clipboard.writeText(id); el('#copy').textContent='ID copiado'}
+    catch {el('#copy').textContent='Selecione para copiar • '+id;el('#copy').style.userSelect='all'}
+  }
+  el('#play').onclick=()=>select(index===last?0:index,!playing)
+  el('#prev').onclick=()=>select(index-1)
+  el('#next').onclick=()=>select(index+1)
+  slider.oninput=()=>select(Number(slider.value))
+  speed.onchange=()=>select(index,playing)
+  el('#plus').onclick=()=>{zoom=Math.min(2.5,zoom+.25); render()}
+  el('#minus').onclick=()=>{zoom=Math.max(.75,zoom-.25); render()}
+  el('#fit').onclick=()=>{zoom=1;render()}
+  render()
+  return ()=>{clearTimeout(timer);pending?.abort();fileRequest?.abort();root.replaceChildren()}
+}
+
+mountTree(document.getElementById("root"),[{"id":"ca3f4d1","message":"Inicia o portfólio","author":"Odenir","date":"2026-12-06","branch":"main","parents":[],"files":[{"path":"README.md","added":8,"removed":0}]},{"id":"b6a2e20","message":"Configura o projeto React","author":"Odenir","date":"2026-12-07","branch":"main","parents":["ca3f4d1"],"files":[{"path":"index.html","added":12,"removed":0},{"path":"src/main.tsx","added":9,"removed":0}]},{"id":"a735ba0","message":"Define as cores do site","author":"Odenir","date":"2026-12-08","branch":"main","parents":["b6a2e20"],"files":[{"path":"src/theme.css","added":22,"removed":0}]},{"id":"d3c7471","message":"Cria a seção de apresentação","author":"Odenir","date":"2026-12-09","branch":"feat/hero","parents":["a735ba0"],"files":[{"path":"src/Hero.tsx","added":34,"removed":0}]},{"id":"49c5aeb","message":"Organiza a navegação","author":"Odenir","date":"2026-12-10","branch":"main","parents":["a735ba0"],"files":[{"path":"src/Nav.tsx","added":28,"removed":0}]},{"id":"ca55622","message":"Adapta a apresentação ao celular","author":"Odenir","date":"2026-12-11","branch":"feat/hero","parents":["d3c7471"],"files":[{"path":"src/hero.css","added":31,"removed":6}]},{"id":"583aadb","message":"Inclui a galeria de projetos","author":"Odenir","date":"2026-12-12","branch":"main","parents":["49c5aeb"],"files":[{"path":"src/Projects.tsx","added":44,"removed":0}]},{"id":"a7f32c1","message":"Anima a entrada da página inicial","author":"Odenir","date":"2026-12-13","branch":"feat/hero","parents":["ca55622"],"files":[{"path":"src/Hero.tsx","added":54,"removed":8},{"path":"src/hero.css","added":27,"removed":4},{"path":"src/main.tsx","added":5,"removed":0}]},{"id":"437a0ab","message":"Integra feat/hero à main","author":"Odenir","date":"2026-12-14","branch":"main","parents":["583aadb","a7f32c1"],"files":[{"path":"src/Hero.tsx","added":88,"removed":8},{"path":"src/hero.css","added":52,"removed":4},{"path":"src/main.tsx","added":5,"removed":0}]},{"id":"987f3ae","message":"Adiciona links de contato","author":"Odenir","date":"2026-12-15","branch":"main","parents":["437a0ab"],"files":[{"path":"src/Contact.tsx","added":24,"removed":0}]},{"id":"8e05dfb","message":"Ajusta o foco do teclado","author":"Odenir","date":"2026-12-16","branch":"main","parents":["987f3ae"],"files":[{"path":"src/theme.css","added":12,"removed":2}]},{"id":"7ab50cd","message":"Publica a primeira versão","author":"Odenir","date":"2026-12-17","branch":"main","parents":["8e05dfb"],"files":[{"path":"README.md","added":17,"removed":2}],"tag":"v1.0"}]);
+</script></body>
+</html>

@@ -1,0 +1,231 @@
+[
+  {
+    "id": "ca3f4d1",
+    "message": "Inicia o portfólio",
+    "author": "Odenir",
+    "date": "2026-12-06",
+    "branch": "main",
+    "parents": [],
+    "files": [
+      {
+        "path": "README.md",
+        "added": 8,
+        "removed": 0
+      }
+    ]
+  },
+  {
+    "id": "b6a2e20",
+    "message": "Configura o projeto React",
+    "author": "Odenir",
+    "date": "2026-12-07",
+    "branch": "main",
+    "parents": [
+      "ca3f4d1"
+    ],
+    "files": [
+      {
+        "path": "index.html",
+        "added": 12,
+        "removed": 0
+      },
+      {
+        "path": "src/main.tsx",
+        "added": 9,
+        "removed": 0
+      }
+    ]
+  },
+  {
+    "id": "a735ba0",
+    "message": "Define as cores do site",
+    "author": "Odenir",
+    "date": "2026-12-08",
+    "branch": "main",
+    "parents": [
+      "b6a2e20"
+    ],
+    "files": [
+      {
+        "path": "src/theme.css",
+        "added": 22,
+        "removed": 0
+      }
+    ]
+  },
+  {
+    "id": "d3c7471",
+    "message": "Cria a seção de apresentação",
+    "author": "Odenir",
+    "date": "2026-12-09",
+    "branch": "feat/hero",
+    "parents": [
+      "a735ba0"
+    ],
+    "files": [
+      {
+        "path": "src/Hero.tsx",
+        "added": 34,
+        "removed": 0
+      }
+    ]
+  },
+  {
+    "id": "49c5aeb",
+    "message": "Organiza a navegação",
+    "author": "Odenir",
+    "date": "2026-12-10",
+    "branch": "main",
+    "parents": [
+      "a735ba0"
+    ],
+    "files": [
+      {
+        "path": "src/Nav.tsx",
+        "added": 28,
+        "removed": 0
+      }
+    ]
+  },
+  {
+    "id": "ca55622",
+    "message": "Adapta a apresentação ao celular",
+    "author": "Odenir",
+    "date": "2026-12-11",
+    "branch": "feat/hero",
+    "parents": [
+      "d3c7471"
+    ],
+    "files": [
+      {
+        "path": "src/hero.css",
+        "added": 31,
+        "removed": 6
+      }
+    ]
+  },
+  {
+    "id": "583aadb",
+    "message": "Inclui a galeria de projetos",
+    "author": "Odenir",
+    "date": "2026-12-12",
+    "branch": "main",
+    "parents": [
+      "49c5aeb"
+    ],
+    "files": [
+      {
+        "path": "src/Projects.tsx",
+        "added": 44,
+        "removed": 0
+      }
+    ]
+  },
+  {
+    "id": "a7f32c1",
+    "message": "Anima a entrada da página inicial",
+    "author": "Odenir",
+    "date": "2026-12-13",
+    "branch": "feat/hero",
+    "parents": [
+      "ca55622"
+    ],
+    "files": [
+      {
+        "path": "src/Hero.tsx",
+        "added": 54,
+        "removed": 8
+      },
+      {
+        "path": "src/hero.css",
+        "added": 27,
+        "removed": 4
+      },
+      {
+        "path": "src/main.tsx",
+        "added": 5,
+        "removed": 0
+      }
+    ]
+  },
+  {
+    "id": "437a0ab",
+    "message": "Integra feat/hero à main",
+    "author": "Odenir",
+    "date": "2026-12-14",
+    "branch": "main",
+    "parents": [
+      "583aadb",
+      "a7f32c1"
+    ],
+    "files": [
+      {
+        "path": "src/Hero.tsx",
+        "added": 88,
+        "removed": 8
+      },
+      {
+        "path": "src/hero.css",
+        "added": 52,
+        "removed": 4
+      },
+      {
+        "path": "src/main.tsx",
+        "added": 5,
+        "removed": 0
+      }
+    ]
+  },
+  {
+    "id": "987f3ae",
+    "message": "Adiciona links de contato",
+    "author": "Odenir",
+    "date": "2026-12-15",
+    "branch": "main",
+    "parents": [
+      "437a0ab"
+    ],
+    "files": [
+      {
+        "path": "src/Contact.tsx",
+        "added": 24,
+        "removed": 0
+      }
+    ]
+  },
+  {
+    "id": "8e05dfb",
+    "message": "Ajusta o foco do teclado",
+    "author": "Odenir",
+    "date": "2026-12-16",
+    "branch": "main",
+    "parents": [
+      "987f3ae"
+    ],
+    "files": [
+      {
+        "path": "src/theme.css",
+        "added": 12,
+        "removed": 2
+      }
+    ]
+  },
+  {
+    "id": "7ab50cd",
+    "message": "Publica a primeira versão",
+    "author": "Odenir",
+    "date": "2026-12-17",
+    "branch": "main",
+    "parents": [
+      "8e05dfb"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "added": 17,
+        "removed": 2
+      }
+    ],
+    "tag": "v1.0"
+  }
+]
