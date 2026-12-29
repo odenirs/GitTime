@@ -2,9 +2,11 @@
 
 Acompanhe a evolução de um projeto a cada commit. A linha verde mostra o caminho principal, as linhas azuis mostram caminhos integrados ao histórico e o anel identifica a seleção. Na demonstração, o marcador dourado indica a tag v1.0.
 
-## Testar sem instalar
+## Testar a demonstração offline
 
-Abra GitTime.html em um navegador moderno. O exemplo odenirs/portfolio é fictício e funciona offline. Use o botão de reprodução para começar pela semente. No ponto 08, abra os detalhes e confira as 86 adições e 12 remoções em três arquivos. Feche o painel e avance até o merge no 09.
+Com o Node.js 24 instalado, execute `npm run offline` na raiz do projeto. O comando gera `GitTime.html` sem baixar dependências. O Git ignora esse arquivo local. Execute o comando novamente para atualizar a cópia depois de editar o código.
+
+Abra `GitTime.html` em um navegador moderno. O exemplo odenirs/portfolio é fictício e funciona offline. Use o botão de reprodução para começar pela semente. No ponto 08, abra os detalhes e confira as 86 adições e 12 remoções em três arquivos. Feche o painel e avance até o merge no 09.
 
 Use **Abrir repositório** para consultar um repositório público. Informe dono/projeto ou a URL inicial do repositório no GitHub. Para voltar ao exemplo, selecione **Usar demonstração offline**.
 
@@ -22,7 +24,7 @@ Use Node.js 24. Na pasta que contém package.json, instale as dependências com 
 | Comando | Resultado |
 | --- | --- |
 | `npm test` | Verifica o grafo, o replay, a geometria e as consultas simuladas |
-| `npm run offline` | Gera novamente GitTime.html a partir do código em src |
+| `npm run offline` | Gera a versão portátil em `GitTime.html` |
 | `npm run build` | Verifica os tipos e compila em dist |
 | `npm run preview` | Serve a compilação localmente |
 
