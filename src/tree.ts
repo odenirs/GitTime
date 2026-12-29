@@ -1,5 +1,9 @@
 import { fetchHistory, fetchFiles, type Commit, type HistoryData } from './github.ts'
+import { drawCanopy, sequence } from './canopy.ts'
+
 export function layout(commits:Commit[]) {
+  const rand=sequence(commits.map(c=>c.id).join('/'))
+  const phase=rand()*Math.PI*2
   const seen = new Map<string,number>()
   return commits.map((c,i) => {
     if (seen.has(c.id)) throw Error('Identificador repetido')
@@ -10,9 +14,11 @@ export function layout(commits:Commit[]) {
     })
     seen.set(c.id,i)
     const lane=c.lane??(c.branch==='main'?0:1)
-    const offset=[120,-120,188,-188,64,-64]
-    const x = lane===0 ? 261+18*Math.sin(i*1.3) : 261+offset[(lane-1)%offset.length]+16*Math.sin(i*1.3)
-    const y = 494-437*i/Math.max(1,commits.length-1)
+    const offset=[122,-122,189,-189,68,-68]
+    const t=i/Math.max(1,commits.length-1)
+    const x = lane===0 ? 275+(16+9*t)*Math.sin(phase+8*t)*Math.sin(Math.PI*t)
+      : 275+offset[(lane-1)%offset.length]+13*Math.sin(phase+8*t)
+    const y = 472-403*t
     return {x,y,links}
   })
 }
@@ -21,6 +27,9 @@ const esc = (s:string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').repla
 const pad = (n:number) => String(n).padStart(2,'0')
 const date = (c:Commit) => c.date.split('-').reverse().join('/')
 const icons:Record<string,string> = {
+  fx:'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2V8M16 5H22',
+  folder:'M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18ZM2 10H22',
+  info:'M12 22a10 10 0 1 1 0-20a10 10 0 1 1 0 20M12 11V16M12 7V7.2',
   play:'M6 4L20 12L6 20Z', pause:'M8 5V19M16 5V19', prev:'M17 5L9 12L17 19M6 5V19',
   next:'M7 5L15 12L7 19M18 5V19', fit:'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15',
   plus:'M5 12H19M12 5V19', minus:'M5 12H19', close:'M5 5L19 19M5 19L19 5',
@@ -33,58 +42,57 @@ function button(id:string,label:string) {
   return `<button id="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`
 }
 
-// Fios decorativos sem marcadores. Só os caminhos de dados recebem pontos.
-function sky() {
-  let seed=263
-  const rand=()=> (seed=seed*16807%2147483647)/2147483647
-  let result=''
-  for(let i=0;i<460;i++)
-    result+=`<circle cx="${rand()*920-180}" cy="${rand()*560}" fill="#bbffef" r="${rand()*1.2}" opacity="${rand()*.72}"/>`
-  for(const side of [-1,1]) for(let i=0;i<72;i++){
-    const x=263+side*(45+rand()*230), y=25+rand()*155+Math.pow((x-263)/265,2)*115
-    const mid=265+side*(12+rand()*66)
-    const color=side<0?'#58f5b5':'#68dfed'
-    result+=`<path d="M261 494 C${mid} 402 ${231+rand()*69} 383 ${mid} ${y+110} S${x-side*22} ${y+104} ${x} ${y}" fill="none" stroke="${color}" opacity="${.05+rand()*.32}" stroke-width="${.35+rand()*.8}"/>
-    <path d="M261 494 Q${227+rand()*72} 526 ${x} ${519+rand()*47}" stroke="${color}" opacity=".13" fill="none"/>`
+// Poeira distante e pequenos vaga-lumes em movimento.
+function sky(key:string) {
+  const rand=sequence(key)
+  let markup=''
+  for(let i=0;i<470;i++) {
+    const x=Math.round(rand()*740-95),y=Math.round(rand()*550)
+    const size=i<24?1.25:rand()*.95+.15
+    const tint=i%5===0?'#ffe194':i%3===0?'#87dafb':'#b1ffdf'
+    const float=i<24?`class="dust" style="animation-delay:-${i*1.4}s;animation-duration:${6+i%5}s"`:''
+    markup+=`<circle ${float} cx="${x}" cy="${y}" r="${size.toFixed(2)}" fill="${tint}" opacity="${.2+rand()*.6}"/>`
   }
-  for(const side of [-1,1]) {
-    result+=`<path d="M261 414 C${261+side*28} 288 ${261+side*138} 204 ${261+side*65} 107" fill="none" stroke="#f8d890" opacity=".49" stroke-width="1.25"/>`
-  }
-  return result
+  return markup
 }
 
 export function mountTree(root:HTMLElement, demo:Commit[]) {
   let dispose=()=>{}
+  let effects=!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const show=(source?:HistoryData)=>{
     dispose()
-    dispose=display(root,source?.commits??demo,source,show)
+    dispose=display(root,source?.commits??demo,source,show,effects,value=>{effects=value})
   }
   show()
   return ()=>dispose()
 }
 
-function display(root:HTMLElement,data:Commit[],source:HistoryData|undefined,show:(source?:HistoryData)=>void) {
+function display(root:HTMLElement,data:Commit[],source:HistoryData|undefined,show:(source?:HistoryData)=>void,effects:boolean,remember:(value:boolean)=>void) {
   let pending:AbortController|undefined
   let fileRequest:AbortController|undefined
   const repo=source?.repo??'odenirs/portfolio'
   const last=data.length-1, points=layout(data)
+  const seed=data.map(c=>c.id).join('/')
   let index=last, zoom=1, playing=false, timer=0
   root.innerHTML=`
-    <header><strong>${icon('branch')}GitTime</strong><span class="repo">${esc(repo)}</span><small>${source?'GitHub':'Demonstração'}</small><button id="open">Abrir repositório</button></header>
+    <header><strong>${icon('branch')}GitTime</strong><span class="repo">${esc(repo)}</span><small>${source?'GitHub':'Demonstração'}</small><button id="open">${icon('folder')}Abrir repositório</button></header>
     <main>
-      <section><label>${source?.partial?'HISTÓRICO PARCIAL':'HISTÓRICO DO PROJETO'} · ${data.length} ${data.length===1?'COMMIT':'COMMITS'}</label><h1>Árvore do Tempo</h1>
+      <section><label>${source?.partial?'HISTÓRICO PARCIAL':'HISTÓRICO DO PROJETO'} · ${data.length} ${data.length===1?'COMMIT':'COMMITS'}</label><h1>Árvore do <span>Tempo</span></h1>
         <div id="summary" aria-live="polite"></div>
-        <button id="details">Ver commit</button>
+        <button id="details">${icon('info')}Ver commit</button>
       </section>
       <div id="canvas">
+        <div id="scene">
+        <canvas id="canopy" aria-hidden="true"></canvas>
         <svg id="tree" viewBox="0 0 550 560" aria-label="Árvore de commits" role="group">
-          <g id="sky" aria-hidden="true">${sky()}</g><g id="edges"></g><g id="nodes"></g>
+          <g id="sky" aria-hidden="true">${sky(seed)}</g><g id="edges"></g><g id="nodes"></g>
         </svg>
-        <div id="zoom">${button('plus','Aproximar')}${button('minus','Afastar')}${button('fit','Enquadrar árvore')}</div>
+        </div>
+        <div id="zoom">${button('fx','Efeitos visuais')}${button('plus','Aproximar')}${button('minus','Afastar')}${button('fit','Enquadrar árvore')}</div>
       </div>
     </main>
     <footer><div class="buttons">${button('prev','Anterior')}${button('play','Reproduzir')}${button('next','Próximo')}</div>
-      <input type="range" min="0" max="${last}" aria-label="Posição no histórico">
+      <div id="track"><input type="range"  min="0" max="${last}" aria-label="Posição no histórico"><div class="marks" aria-hidden="true">${data.map(()=>'<span></span>').join('')}</div></div>
       <output></output>
       <select aria-label="Velocidade"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
     </footer>
@@ -104,12 +112,24 @@ function display(root:HTMLElement,data:Commit[],source:HistoryData|undefined,sho
   const el = <T extends Element=HTMLElement>(s:string) => root.querySelector<T>(s)!
   const slider=el<HTMLInputElement>('input'), speed=el<HTMLSelectElement>('select')
   const dialog=el<HTMLDialogElement>('dialog')
-  const tree=el<SVGSVGElement>('#tree')
+  const scene=el('#scene')
+  const canopy=el<HTMLCanvasElement>('#canopy')
+  const fx=el('#fx')
   const picker=el<HTMLDialogElement>('#picker')
   const field=el<HTMLInputElement>('#url')
   const notice=el('#notice')
   const load=el<HTMLButtonElement>('#load')
   const primary=(i:number)=>source?data[i].lane===0:data[i].branch==='main'
+  const spine=points.filter((_,i)=>i===0||primary(i))
+  if(canopy.getContext) drawCanopy(canopy,seed,spine,data.length)
+  function refreshEffects(){
+    root.classList.toggle('still',!effects)
+    fx.setAttribute('aria-pressed',String(effects))
+    fx.title=effects?'Desativar efeitos':'Ativar efeitos'
+    fx.setAttribute('aria-label',fx.title)
+  }
+  refreshEffects()
+  fx.onclick=()=>{effects=!effects;remember(effects);refreshEffects()}
   el('#open').onclick=()=>{
     select(index)
     notice.textContent=''
@@ -136,33 +156,63 @@ function display(root:HTMLElement,data:Commit[],source:HistoryData|undefined,sho
     }finally{if(!signal.aborted) load.disabled=false}
   }
   el('#edges').innerHTML=points.map(({x,y,links},i)=>links.map(p=>{
-    const a=points[p], mid=(a.y+y)/2
-    const color=primary(i) && primary(p)?'#58f5b5':'#68dfed'
-    const path=`M${a.x} ${a.y} C${a.x} ${mid} ${x} ${mid} ${x} ${y}`
-    return `<g data-to="${i}" stroke="${color}" fill="none"><path d="${path}" opacity=".12" stroke-width="10"/><path d="${path}" stroke-width="2.8"/></g>`
+    const a=points[p], delta=y-a.y
+    const color=primary(i) && primary(p)?'#69ffc8':'#75dfff'
+    const path=`M${a.x} ${a.y} C${a.x} ${a.y+delta*.46} ${x} ${y-delta*.46} ${x} ${y}`
+    return `<g data-to="${i}" stroke="${color}" fill="none" stroke-linecap="round">
+      <path d="${path}" stroke="#001c21" opacity=".8" stroke-width="7"/>
+      <path d="${path}" opacity=".16" stroke-width="5"/>
+      <path class="link" d="${path}" pathLength="100" stroke-width="2"/>
+      <path class="energy" d="${path}" pathLength="100" stroke="white" stroke-width="2.6"/></g>`
   }).join('')).join('')
   el('#nodes').innerHTML=points.map(({x,y,links},i)=>{
     const c=data[i]
     const tag=source?(i===0&&source.partial?'início do período':c.merge?'merge':i===last?'atual':i===0?'início':''):
       c.tag || (links.length>1?'merge':i===6?'main':i===7?c.branch:i===0?'início':'')
-    const right=source?x<250:!!c.tag || c.branch!=='main'
-    return `<g class="node" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Commit ${i+1}, ${esc(c.message).replaceAll('"','&quot;')}" style="color:${c.tag?'#f8d890':primary(i)?'#58f5b5':'#68dfed'}">
-    <title>${esc(c.message)}</title><circle r="${last>12?14:19}" fill="transparent"/><circle class="ring" r="15" fill="none" stroke="currentColor"/>
-    <circle r="8" fill="#072221" stroke="currentColor" stroke-width="2"/><circle r="4" fill="white"/>
-    <text y="5" x="${right?25:-25}" text-anchor="${right?'start':'end'}" fill="currentColor">${esc(tag)}</text></g>`
+    const width=tag.length*(tag.length>10?10.6:9.65)+21
+    const right=source?((tag==='atual'&&x<435)||x<width+26):!!c.tag || c.branch!=='main'
+    const label=tag?`<g class="tag" transform="translate(${right?19:-19-width} 0)">
+      <rect y="-12" width="${width}" height="24" rx="7" fill="#051619" fill-opacity=".95" stroke="currentColor" stroke-opacity=".5"/>
+      <text y="4.8" x="${width/2}" text-anchor="middle" fill="currentColor">${esc(tag)}</text></g>`:''
+    return `<g class="node" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Commit ${i+1}, ${esc(c.message).replaceAll('"','&quot;')}" style="color:${c.tag?'#ffda85':primary(i)?'#63ffbf':'#76deff'}">
+    <title>${esc(c.message)}</title><circle r="${last>12?13:18}" fill="transparent"/>
+    <circle class="pulse" r="12" stroke="currentColor" fill="none"/>
+    <circle class="ring" r="13" fill="none" stroke="currentColor"/>
+    <circle class="core" r="7.3" fill="#041619" stroke="currentColor" stroke-width="2"/>
+    <circle r="3.8" fill="white"/>${label}</g>`
   }).join('')
   const nodes=root.querySelectorAll<SVGGElement>('.node')
+  const edges=root.querySelectorAll<SVGGElement>('[data-to]')
+  const track=el('#track')
+  let previous=-1
   function render() {
     const c=data[index]
+    const progression=last?index/last:1
     nodes.forEach((node,i)=>{
       node.style.display=i>index?'none':''
       node.classList.toggle('active',index===i)
+      node.setAttribute('aria-pressed',String(index===i))
     })
-    root.querySelectorAll<SVGGElement>('[data-to]').forEach(g=>g.style.display=Number(g.dataset.to)>index?'none':'')
-    el('#sky').style.opacity=String(.16+.84*index/Math.max(1,last))
+    edges.forEach(g=>{
+      const end=Number(g.dataset.to)
+      g.style.display=end>index?'none':''
+      g.classList.toggle('current',end===index)
+    })
     const {x,y}=points[index]
-    tree.setAttribute('viewBox',`${x*(1-1/zoom)} ${y*(1-1/zoom)} ${550/zoom} ${560/zoom}`)
-    el('#summary').innerHTML=`<code>${esc(c.branch)} · ${esc(c.id.slice(0,7))}</code><h2>${esc(c.message.slice(0,150))}</h2><p>${esc(c.author)} · ${esc(date(c))}</p>`
+    scene.style.transformOrigin=`${x/550*100}% ${y/560*100}%`
+    scene.style.transform=`scale(${zoom})`
+    // Com um único commit, exiba só a semente e suas raízes.
+    const growth=last?progression:0
+    scene.classList.toggle('reset',index===0 && previous>0)
+    const duration=playing?Math.min(980,1100/Number(speed.value)):420
+    scene.style.setProperty('--duration',duration+'ms')
+    canopy.style.setProperty('--reveal',(growth*100)+'%')
+    canopy.style.setProperty('--spread',String(.62+.38*growth))
+    track.style.setProperty('--progress',(progression*100)+'%')
+    if(previous!==index){
+      previous=index
+      el('#summary').innerHTML=`<code>${icon('branch')}${esc(c.branch)} <span>·</span> ${esc(c.id.slice(0,7))}</code><h2>${esc(c.message.slice(0,150))}</h2><p>${esc(c.author)} · ${esc(date(c))}</p>`
+    }
     slider.value=String(index)
     slider.setAttribute('aria-valuetext',`Commit ${index+1} de ${data.length}`)
     el('output').textContent=pad(index+1)+' / '+pad(data.length)
@@ -170,6 +220,8 @@ function display(root:HTMLElement,data:Commit[],source:HistoryData|undefined,sho
     el<HTMLButtonElement>('#next').disabled=index===last
     el<HTMLButtonElement>('#play').disabled=last===0
     slider.disabled=last===0
+    el<HTMLButtonElement>('#plus').disabled=zoom>=2.5
+    el<HTMLButtonElement>('#minus').disabled=zoom<=.75
     el('#play').innerHTML=icon(playing?'pause':'play')
     el('#play').title=playing?'Pausar':index===last?'Reproduzir do início':'Reproduzir'
     el('#play').setAttribute('aria-label',el('#play').title)

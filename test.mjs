@@ -21,16 +21,16 @@ import { mountTree } from './src/tree.ts'
 
 test('Painel, avanço, retorno, velocidade, zoom e fim do replay em DOM simulado', () => {
   const element=()=>({
-    style:{},classList:{toggle(){}},dataset:{},handlers:{},
+    style:{setProperty(k,v){this[k]=v}},classList:{toggle(){}},dataset:{},handlers:{},
     setAttribute(k,v){this[k]=v},addEventListener(k,v){this.handlers[k]=v},
     showModal(){this.open=true},close(){this.open=false}
   })
   const nodes=commits.map(element)
-  const edges=commits.flatMap((c,i)=>c.parents.map(()=>({style:{},dataset:{to:i}})))
+  const edges=commits.flatMap((c,i)=>c.parents.map(()=>({...element(),dataset:{to:i}})))
   const fields={}
   const get=s=>fields[s]??=element()
   const root={
-    querySelector:get,querySelectorAll:s=>s==='.node'?nodes:edges,replaceChildren(){}
+    classList:{toggle(){}},querySelector:get,querySelectorAll:s=>s==='.node'?nodes:edges,replaceChildren(){}
   }
   let step,delay
   globalThis.window={setTimeout(fn,ms){step=fn; delay=ms;return 0}}
@@ -46,9 +46,9 @@ test('Painel, avanço, retorno, velocidade, zoom e fim do replay em DOM simulado
     assert.equal(get('output').textContent,'08 / 12')
     assert.equal(get('input').value,'7')
     get('#plus').onclick()
-    assert.notEqual(get('#tree').viewBox,'0 0 550 560')
+    assert.notEqual(get('#scene').style.transform,'scale(1)')
     get('#fit').onclick()
-    assert.equal(get('#tree').viewBox,'0 0 550 560')
+    assert.equal(get('#scene').style.transform,'scale(1)')
     get('#play').onclick()
     step()
     assert.match(get('#summary').innerHTML,/Integra feat/)
@@ -126,4 +126,49 @@ test('Trata repositório vazio, inacessível, limite de consultas e falta de con
   status=404; await assert.rejects(load,/indisponível/)
   status=429; await assert.rejects(load,/limite/)
   status=0; await assert.rejects(load,/conexão/)
+})
+
+import { drawCanopy, sequence } from './src/canopy.ts'
+
+test('Desenho estável e sem galhos Git inventados para 9 commits lineares',()=>{
+  const line=normalize('teste/linear',Array.from({length:9},(_,i)=>i<8?row(9-i,8-i):row(1))).commits
+  const p=layout(line)
+  assert.deepEqual(p,layout(structuredClone(line)))
+  assert.deepEqual(p.map(pt=>pt.links),[[],[0],[1],[2],[3],[4],[5],[6],[7]])
+  assert.equal(p[0].y,472)
+  assert.equal(p.at(-1).y,69)
+  assert.notEqual(sequence('a')(),sequence('b')())
+  assert.ok(p.every(({x})=>x>=250&&x<=300))
+})
+
+test('Textura portátil determinística e sem coordenadas inválidas',()=>{
+  function paint(seed,width){
+    let calls=0, sample=0
+    function command(...values){
+      for(const n of values) if(typeof n==='number') {
+        assert.ok(Number.isFinite(n))
+        sample=(sample+Math.round(n*100))%100000
+      }
+      calls++
+    }
+    const ctx={scale:command,translate:command,beginPath:command,arc:command,fill:command,
+      moveTo:command,bezierCurveTo:command,stroke:command,save:command,restore:command,
+      fillRect:command,createRadialGradient(){return {addColorStop:command}}}
+    const canvas={clientWidth:width,getContext:()=>ctx}
+    drawCanopy(canvas,seed,layout(commits).filter((p,i)=>commits[i].branch==='main'),commits.length)
+    return {calls,sample,width:canvas.width}
+  }
+  const first=paint('repo',960)
+  assert.deepEqual(first,paint('repo',960))
+  assert.notEqual(first.sample,paint('outro',960).sample)
+  assert.ok(first.calls>1000)
+  assert.ok(paint('repo',360).width<first.width)
+})
+
+test('Históricos com 1 a 16 pontos mantêm espaço para os controles',()=>{
+  for(let n=1;n<=16;n++){
+    const rows=Array.from({length:n},(_,i)=>i===n-1?row(1):row(n-i,n-i-1))
+    const p=layout(normalize('test/valid',rows).commits)
+    assert.ok(p.every((pt,i)=>pt.y>=68&&pt.y<=472&&(!i||p[i-1].y-pt.y>=26)))
+  }
 })

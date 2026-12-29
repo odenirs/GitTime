@@ -1,43 +1,44 @@
-# GitTime 0.2 • Árvore do Tempo
+# GitTime • Árvore do Tempo
 
-## Primeiro teste no Windows
+Acompanhe a evolução de um projeto a cada commit. A linha verde mostra o caminho principal, as linhas azuis mostram caminhos integrados ao histórico e o anel identifica a seleção. Na demonstração, o marcador dourado indica a tag v1.0.
 
-1. Extraia a pasta inteira do ZIP. Abra **GitTime.html** no Chrome ou Edge. O exemplo odenirs/portfolio é fictício e roda offline.
-2. Clique em reproduzir. Pause e mova a barra para 08/12. Clique em **Ver commit**. Os três arquivos somam 86 adições e 12 remoções.
-3. Feche os detalhes e avance uma vez. O commit 09 reúne os caminhos main e feat/hero.
-4. Com internet, clique em **Abrir repositório** e cole a URL inicial de um repositório público ou digite dono/projeto. Use **Explorar**. Para voltar ao exemplo, escolha **Abrir repositório** e **Usar demonstração offline**.
+## Testar sem instalar
 
-## Como desenvolver
+Abra GitTime.html em um navegador moderno. O exemplo odenirs/portfolio é fictício e funciona offline. Use o botão de reprodução para começar pela semente. No ponto 08, abra os detalhes e confira as 86 adições e 12 remoções em três arquivos. Feche o painel e avance até o merge no 09.
 
-Abra a pasta que contém package.json no VS Code. No terminal integrado, use Node.js 24.
+Use **Abrir repositório** para consultar um repositório público. Informe dono/projeto ou a URL inicial do repositório no GitHub. Para voltar ao exemplo, selecione **Usar demonstração offline**.
 
-- `node --version` confirma a versão instalada.
-- `npm test` executa os testes locais, sem baixar dependências. Os testes da API usam respostas simuladas.
-- `npm run offline` gera GitTime.html a partir dos dados, do CSS e do visualizador TypeScript. Edite os arquivos da pasta src, pois o HTML gerado será substituído.
-- `npm install` baixa as dependências para trabalhar com React e Vite.
-- `npm run dev` inicia o Vite. Abra a URL mostrada no terminal. No modo de desenvolvimento, use a URL do Vite em vez de abrir index.html diretamente.
-- `npm run build` verifica os tipos e gera a pasta dist.
+## Visual da versão 0.3
 
-## Primeiro exercício
+- O crescimento da árvore acompanha a linha do tempo. A semente do desenho vem dos IDs dos commits carregados.
+- A textura de raízes, galhos e copa é gerada uma vez por histórico com Canvas 2D. Apenas os pontos e as linhas interativas em SVG representam eventos do Git. Os dois fios dourados são decorativos.
+- O botão de brilho ao lado do zoom alterna os efeitos. A configuração de movimento reduzido do sistema é respeitada ao abrir a árvore.
+- O teclado permite selecionar os pontos com Tab e Enter, mudar o momento com as setas na barra de tempo e fechar os detalhes com Esc.
 
-Em src/commits.json procure o ID a7f32c1. Altere apenas a mensagem e salve. No modo offline, execute `npm run offline` e atualize a página. No modo Vite a página acompanha o código. Confira a nova mensagem no ponto 08 e no painel.
+## Desenvolvimento no VS Code
 
-## Estrutura
+Use Node.js 24. Na pasta que contém package.json, instale as dependências com `npm install`. Execute `npm run dev` e abra a URL indicada no terminal.
 
-- src/main.tsx monta a árvore no React.
-- src/tree.ts contém o desenho SVG, a seleção de pontos, os controles e os painéis.
-- src/github.ts valida a URL, consulta a API e ordena os dados. A ordem respeita a relação entre pais e filhos mesmo quando as datas divergem.
-- src/commits.json guarda os 12 commits fictícios.
-- src/style.css contém os estilos para desktop e celular.
-- offline.mjs gera a edição portátil do visualizador sem precisar carregar React.
-- test.mjs cobre o grafo, os controles simulados, a validação de URLs e a leitura de dados.
+| Comando | Resultado |
+| --- | --- |
+| `npm test` | Verifica o grafo, o replay, a geometria e as consultas simuladas |
+| `npm run offline` | Gera novamente GitTime.html a partir do código em src |
+| `npm run build` | Verifica os tipos e compila em dist |
+| `npm run preview` | Serve a compilação localmente |
+
+Edite o código em src. A versão portátil será substituída a cada geração.
+
+- src/main.tsx monta o visualizador no React.
+- src/tree.ts controla o desenho SVG, a reprodução e os painéis.
+- src/canopy.ts gera a textura da árvore em Canvas 2D.
+- src/github.ts valida a URL e ordena os commits com os pais antes dos filhos.
+- src/commits.json contém os dados fictícios.
+- src/style.css define a apresentação, as animações e os ajustes para telas menores.
 
 ## Alcance da integração
 
-O navegador consulta api.github.com diretamente, sem token. A primeira resposta traz até 17 commits para identificar se existem mais de 16. A árvore mostra no máximo 16 da história alcançável a partir da branch padrão. Se houver pais ausentes ou mais dados, a tela informa que o histórico é parcial. A palavra "principal" indica a linha do primeiro pai. As linhas laterais representam outros caminhos do histórico, sem inferir nomes de branches. A tag dourada faz parte da demonstração. Ainda não há busca de tags remotas.
+O navegador consulta api.github.com diretamente, sem token. A árvore exibe até 16 commits da história alcançável a partir da branch padrão. A consulta pede um registro a mais para detectar se há outros dados. Se houver pais ausentes ou mais dados, o GitTime marca o histórico como parcial.
 
-Os arquivos são solicitados ao abrir os detalhes e ficam na memória até trocar de repositório ou atualizar a página. Para mudanças paginadas, a lista e as somas se limitam à primeira página. O link do commit permite conferir a origem. Um histórico com muitos caminhos simultâneos pode ter sobreposições.
+O caminho principal segue o primeiro pai. As demais linhas representam caminhos do histórico e recebem números quando os nomes das branches não estão disponíveis. Tags remotas ainda não são consultadas. Em históricos com muitos caminhos simultâneos pode haver sobreposição.
 
-## Validação desta entrega
-
-Demonstração testada no navegador em desktop e largura de 360 px. Consulta e arquivos do GitHub testados com respostas simuladas. Pendências de verificação em ambiente com internet liberada incluem a API real, a instalação dos pacotes e o build do Vite.
+A lista de arquivos é consultada ao abrir os detalhes e guardada em memória até trocar de repositório ou atualizar a página. Quando há paginação, o painel exibe a primeira página e os totais dos arquivos visíveis. Use o link do commit para conferir a origem.

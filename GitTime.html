@@ -4,121 +4,167 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GitTime · Árvore do Tempo</title>
-<style>:root{color-scheme:dark;--mint:#58f5b5;--border:#23413e;font:16px 'Geist','Segoe UI',Arial,sans-serif;color:#f2fff9;background:#03090b}
+<style>:root {
+  color-scheme:dark;
+  --mint:#63f3bc;
+  --border:#203638;
+  font:16px 'Geist','Segoe UI',Arial,sans-serif;
+  color:#effbf9;
+  background:#03090d;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse 44% 57% at 65% 45%,#0b3334,transparent),radial-gradient(ellipse 31% 43% at 87% 37%,#16152f70,transparent)}
-#root>div,#root:has(>header){width:min(94%,1400px);margin:auto;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
-header,footer,header strong,.buttons,button,.file{display:flex;align-items:center}
-header{gap:28px;padding:22px 0;border-bottom:1px solid var(--border);color:#a4b7bb;font-size:14px}
-header strong{gap:9px;color:#f4fffc;font-size:22px;letter-spacing:-.8px}
-header svg,label,em{color:var(--mint)}
-small{margin-left:auto;color:#9bdac6;background:#0a201b;padding:6px 12px;border-radius:18px}
-main{display:grid;grid-template-columns:36% 64%;align-items:center}
-section{padding:0 0 0 7%}
-label,code,output,.node text{font:14px 'Geist Mono',monospace}
-label{letter-spacing:1.8px;font-size:11px}
-h1{font-size:clamp(32px,4vw,68px);letter-spacing:-.06em;line-height:1.05;margin:16px 0 40px}
-h2{font-size:clamp(18px,1.6vw,26px);font-weight:550;letter-spacing:-.025em;margin:10px 0}
-code{color:#91dded}
-p{font-size:14px;color:#b2c9c8;margin:8px 0 22px}
-#canvas{position:relative;display:flex;justify-content:center;overflow:hidden}
-#tree{display:block;width:100%;height:clamp(430px,72svh,850px);overflow:visible}
-.node{cursor:pointer;outline:none;filter:drop-shadow(0 0 6px currentColor)}
-.node text{font-size:17px;filter:none}
-.ring{opacity:0}
-.active .ring,.node:focus-visible .ring,.node:hover .ring{opacity:1;stroke-width:2}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 32% 47% at 58% 45%,#003e304f,transparent),
+    radial-gradient(ellipse 32% 54% at 80% 46%,#122d475e,transparent),
+    radial-gradient(ellipse at 59% 76%,#061e20,transparent 61%);
+}
+#root>div,#root:has(>header){width:min(91%,1440px);margin:auto;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer,header strong,.buttons,button,.file,#summary code{display:flex;align-items:center}
+header{gap:22px;padding:20px 0;border-bottom:1px solid var(--border);color:#bacbcf;font-size:.93rem}
+header strong{gap:10px;color:#f6fffa;font-size:1.52rem;letter-spacing:-.05em}
+header strong svg{width:26px;height:26px;color:var(--mint)}
+.repo{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:1px solid #344647;padding-left:22px}
+small{margin-left:auto;color:#a2e0c7;background:#0a201b;padding:6px 12px;border-radius:18px;font-size:.82rem}
+main{display:grid;grid-template-columns:34% 66%;align-items:center;min-width:0}
+section{padding:0 0 0 6%;min-width:0}
+label,code,output,.node text{font:.89rem 'Geist Mono',Consolas,monospace}
+section label,article label{letter-spacing:.12em;color:var(--mint);font-size:.81rem}
+h1{font-size:clamp(2.65rem,4.7vw,4.9rem);letter-spacing:-.065em;line-height:1.02;margin:20px 0 46px;font-weight:700}
+h1 span{display:block;color:#86f4c8}
+h2{font-size:clamp(1.15rem,1.65vw,1.65rem);font-weight:600;letter-spacing:-.03em;margin:14px 0 0;line-height:1.24}
+h2,p,code{overflow-wrap:anywhere}
+#summary h2{animation:detailsIn .24s ease-out;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#summary code{gap:9px;color:#99e6f6}
+#summary code span{color:#6f9398}
+#summary svg{width:16px;height:16px}
+p{font-size:1rem;color:#b1c5c7;margin:10px 0 24px;line-height:1.5}
+button,select{background:#0b1b20db;border:1px solid #284347;cursor:pointer;color:#e5fff8;border-radius:11px;padding:11px;justify-content:center;font:inherit;gap:10px;transition:background .18s,border-color .18s}
+button:hover,select:hover{border-color:var(--mint);background:#12312e}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+#play,#details,#copy,#load{background:var(--mint);color:#04211b;border-color:transparent;font-weight:600}
+#play:hover,#details:hover,#copy:hover,#load:hover{background:#9affd9}
+#details,#copy,#open{padding:12px 17px;font-size:.93rem}
+#details svg,#open svg{width:18px;height:18px}
+#details,#play{box-shadow:0 3px 25px #59fec315}
+#canvas{position:relative;height:clamp(440px,calc(100svh - 182px),860px);display:grid;place-items:center;overflow:hidden;container-type:size}
+#scene{width:min(91cqw,98.21cqh);aspect-ratio:550/560;position:relative;transition:transform .35s ease,transform-origin .35s ease}
+#tree,#canopy{position:absolute;top:0;height:100%;width:100%;display:block;overflow:visible}
+#sky,#canopy{pointer-events:none}
+#canopy{
+  width:136.36364%;left:-18.18182%;
+  transform-origin:50% 84.29%;transform:scaleX(var(--spread,1));
+  mask-image:radial-gradient(ellipse 73% 57% at 50% 95%,black 83%,transparent 100%);
+  mask-size:100% 200%;mask-position:center var(--reveal,100%);
+  transition:mask-position var(--duration) ease, transform var(--duration) ease;
+}
+#scene.reset #canopy{transition:none}
+#zoom{position:absolute;right:2px;bottom:8%;display:grid;gap:7px}
+#zoom button{padding:10px}
+#fx{margin-bottom:8px}
+#fx[aria-pressed=true]{color:var(--mint);border-color:#346457;background:#0b2924}
+.node{cursor:pointer;outline:none}
+.node text{font-size:14px}
+.core{filter:drop-shadow(0 0 5px currentColor)}
+.ring,.pulse,.energy{opacity:0}
+.active .ring,.node:focus-visible .ring,.node:hover .ring{opacity:1;stroke-width:1.6}
 .node:focus-visible .ring{stroke:white;stroke-dasharray:4}
-#zoom{position:absolute;right:0;bottom:6%;display:grid;gap:5px}
-button,select{background:#0a1b1d;border:1px solid var(--border);cursor:pointer;color:#e5fff8;border-radius:10px;padding:10px;justify-content:center;font:inherit}
-button:hover,select:hover{border-color:var(--mint)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:2px}
-button:disabled{opacity:.4;cursor:default}
-#play,#details,#copy{background:var(--mint);color:#032019;border-color:transparent;font-weight:600}
-#details,#copy{gap:20px;padding:12px 18px;font-size:14px}
-footer{gap:24px;border-top:1px solid var(--border);padding:22px 0}
+.active .core,.node:hover .core{fill:currentColor}
+.active .pulse{animation:ripple 2.5s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.current .energy{animation:flow 2.65s linear infinite;stroke-dasharray:14 108}
+.link{stroke-dasharray:100;animation:extend var(--duration) ease-out}
+.node{animation:appear .32s ease-out}
+.dust{animation:drift 8s ease-in-out infinite alternate}
+@keyframes detailsIn{from{opacity:.48;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes ripple{from{transform:scale(.95);opacity:.95}90%,to{transform:scale(1.9);opacity:0}}
+@keyframes flow{0%{stroke-dashoffset:14;opacity:0}12%,61%{opacity:.98}78%,100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes extend{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes drift{0%{transform:translate(-4px,14px);opacity:.12}60%{opacity:.95}100%{transform:translate(7px,-24px);opacity:.28}}
+.still *{animation:none!important;transition:none!important}
+footer{gap:26px;border-top:1px solid var(--border);padding:20px 0}
 .buttons{gap:8px}
-input{accent-color:var(--mint);flex:1;min-width:0;cursor:pointer}
+#track{position:relative;flex:1;height:34px;display:grid;align-items:center;min-width:0}
+#track input{appearance:none;accent-color:var(--mint);width:100%;height:100%;margin:0;position:absolute;cursor:pointer;background:transparent;z-index:1}
+#track:before,.marks{content:"";position:absolute;inset:0 8px;pointer-events:none;margin:auto 0}
+#track:before{height:3px;border-radius:6px;background:linear-gradient(90deg,var(--mint) var(--progress),#294548 var(--progress))}
+.marks{display:flex;align-items:center;justify-content:space-between}
+.marks span{width:7px;height:7px;border-radius:50%;background:#9ae7cc;box-shadow:0 0 0 2px #0a1b1f}
+#track input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:#eefff9;box-shadow:0 0 0 3px #40dda9,0 0 15px #57ebb0}
+#track input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:white;border:2px solid var(--mint)}
 output{white-space:nowrap}
-dialog{width:min(94%,460px);border:1px solid #37635c;border-radius:20px;background:#071517;padding:30px;color:white}
-dialog::backdrop{background:#02090bbf}
-#close{margin-left:auto}
+select,select:hover{appearance:none;padding:10px 33px 10px 14px;background-image:linear-gradient(45deg,transparent 50%,#bcc 50%),linear-gradient(135deg,#bcc 50%,transparent 50%);background-position:right 16px top 52%,right 11px top 52%;background-size:5px 5px;background-repeat:no-repeat}
+dialog{width:min(94%,460px);border:1px solid #37635c;border-radius:20px;background:#071517;padding:28px;color:white;max-height:86svh}
+dialog::backdrop{background:#02090bac}
+dialog:not(#picker){margin-right:4%;margin-left:auto}
+dialog[open]{animation:appear .22s ease}
+#close,#cancel{margin-left:auto}
 .file{padding:13px 0;border-top:1px solid var(--border);gap:10px}
-.file code{overflow-wrap:anywhere}
-em{margin-left:auto}
+.file code{color:#9ce6ef}
+em{margin-left:auto;color:var(--mint)}
 i{color:#ffaca3}
 em,i{font:14px monospace}
 #copy{margin-top:16px}
-@media(max-width:760px){
- body{background:radial-gradient(ellipse 55% 30% at 50% 41%,#0d3637,transparent)}
- header{padding:15px 0;font-size:12px;gap:10px}
- header strong{font-size:17px;gap:5px}
- small{font-size:10px;padding:5px}
- main{display:flex;flex-direction:column;justify-content:center}
- section{display:contents}
- section label{display:none}
- h1{margin:16px 0 0;font-size:28px}
- #canvas{width:100%;height:clamp(295px,45svh,530px)}
- #tree{height:100%}
- #zoom{bottom:2%;display:flex;gap:3px}
- #zoom button{padding:6px}
- #summary{order:2;text-align:center;margin-top:8px}
- #details{order:3;margin-bottom:14px}
- h2{margin:5px 0}
- p{margin:6px 0 10px}
- footer{gap:10px;display:grid;grid-template-columns:1fr auto auto;padding:12px 0}
- input{grid-column:1/-1;grid-row:1;width:100%}
- .buttons{gap:5px}
- select{font-size:14px;padding:8px}
- dialog{margin:auto auto 0;width:100%;max-width:none;padding:18px;border-radius:20px 20px 0 0}
-}
-.repo{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#open{font-size:.9rem;padding:10px 16px}
-header small{font-size:.8rem}
-h2,p,code{overflow-wrap:anywhere}
-label{font-size:.82rem}
-#summary h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-#summary p,dialog p{font-size:1rem;line-height:1.5}
-dialog{max-height:86svh}
-dialog:not(#picker){margin-right:4%;margin-left:auto}
 #picker{width:min(94%,440px)}
-#cancel{margin-left:auto}
-#picker label{font-size:.9rem;letter-spacing:0}
 #picker input{display:block;background:#020b0d;color:#effffe;width:100%;padding:14px;margin:10px 0;border:1px solid #40635f;border-radius:8px;font:inherit}
 #notice{color:#f8d890;font-size:.92rem;line-height:1.45;margin:10px 0}
 #load,#demo{width:100%;margin-top:12px;padding:13px}
-#load{background:var(--mint);color:#062a20;font-weight:bold}
 a{display:inline-block;margin:16px 0;color:var(--mint)}
-#sky{pointer-events:none;transition:opacity .45s}
-.node text{stroke:#051519;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
-@media(prefers-reduced-motion:no-preference){
- .node{animation:appear .27s ease-out}
- @keyframes appear{from{opacity:0}to{opacity:1}}
+@media(max-width:1050px){
+ #root>div,#root:has(>header){width:94%}
+ section{padding-left:0}
+ section label{font-size:.73rem;letter-spacing:.06em}
+ #zoom{display:flex;bottom:1.5%}
+ #fx{margin:0 6px 0 0}
+ .node text{font-size:16px}
 }
-@media(prefers-reduced-motion:reduce){#sky{transition:none}}
 @media(max-width:760px){
- header{flex-wrap:wrap;justify-content:space-between;gap:6px 12px}
- header .repo{order:3;width:60%;font-size:.85rem}
- header small{order:4}
- #open{padding:8px 10px}
- section label{display:block;font-size:.75rem;margin-top:16px;letter-spacing:.8px}
- h1{margin-top:5px}
- #summary p{font-size:.9rem}
- dialog:not(#picker),#picker{margin: auto auto 0;width:100%}
- .node text{font-size:20px}
+ body{background:radial-gradient(ellipse 60% 34% at 53% 42%,#0b2d31,transparent)}
+ header{padding:12px 0;flex-wrap:wrap;justify-content:space-between;gap:7px 10px}
+ header strong{font-size:1.2rem;gap:5px}
+ header strong svg{width:21px}
+ header .repo{order:3;width:60%;font-size:.87rem;padding:0;border:0}
+ header small{order:4;padding:4px 8px;font-size:.78rem}
+ #open{padding:8px 10px;font-size:.86rem}
+ main{display:flex;flex-direction:column;justify-content:center}
+ section{display:contents}
+ section label{margin:12px 0 6px;font-size:.73rem}
+ h1{margin:0;font-size:1.85rem;letter-spacing:-.05em}
+ h1 span{display:inline}
+ #canvas{width:100%;height:clamp(298px,44svh,520px)}
+ #scene{width:min(92cqw,91cqh);margin-bottom:26px}
+ #zoom{bottom:2px;gap:4px;right:4px}
+ #zoom button{padding:7px}
+ #zoom svg{width:18px;height:18px}
+ .node text{font-size:17px}
+ .tag rect{rx:6px}
+ .core{r:8px}
+ #summary{order:2;text-align:center;margin:8px 0 0;max-width:100%}
+ #summary code{justify-content:center}
+ #summary h2{font-size:1.12rem;margin-top:6px;-webkit-line-clamp:2}
+ #summary p{font-size:.9rem;margin:5px 0 11px}
+ #details{order:3;margin-bottom:12px;padding:10px 16px}
+ footer{gap:6px 12px;display:grid;grid-template-columns:1fr auto auto;padding:6px 0 12px}
+ #track{grid-column:1/-1;grid-row:1;height:25px}
+ .buttons{gap:5px}
+ select{font-size:14px}
+ dialog:not(#picker),#picker{margin:auto auto 0;width:100%;max-width:none;padding:18px;border-radius:20px 20px 0 0}
 }
 </style></head>
 <body><div id="root"></div><script type="module" >
-                                                              
-                      
-                                                                       
-                                                                              
-                                     
- 
-                                                                        
-            
-                                     
-                                                                                                
- 
+
+
+
+
+
+
+
+
+
+
+
 const limit=16
 
 export function parseRepo(input       ) {
@@ -129,7 +175,7 @@ export function parseRepo(input       ) {
 }
 
 async function request(path       ,signal            ){
-  let res         
+  let res
   try{
     res=await fetch('https://api.github.com/repos/'+path,{
       headers:{Accept:'application/vnd.github+json'},credentials:'omit',
@@ -180,7 +226,7 @@ export function normalize(repo       ,rows      )             {
       if(parent){visit(parent);parents.push(sha)}
       else partial=true
     }
-    const lane=lanes.get(r.sha) 
+    const lane=lanes.get(r.sha)
     const author=r.commit.author??r.commit.committer
     commits.push({id:r.sha,parents,author:author?.name||'Autor desconhecido',
       date:author?.date?.slice(0,10)||'Sem data',lane,branch:lane?'linha '+lane:'principal',
@@ -210,7 +256,188 @@ export async function fetchFiles(repo       ,c       ,signal            ){
   c.loaded=true
 }
 
+// A ilustração é uma textura gerada uma vez por histórico. Os eventos do Git
+// ficam em outra camada (SVG), acessível pelo teclado e independente da textura.
+
+
+
+export function sequence(key       ) {
+  let state=17
+  for(const c of key) state=(Math.imul(state,31)+c.charCodeAt(0))>>>0
+  return () => {
+    state=(Math.imul(state,1664525)+1013904223)>>>0
+    return state/4294967296
+  }
+}
+
+function at([a,b,c,d]       ,t       )       {
+  const u=1-t
+  return {
+    x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*d.x,
+    y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*d.y
+  }
+}
+
+export function drawCanopy(canvas                  , key       , spine        , count       ) {
+  const ctx=canvas.getContext('2d')
+  if(!ctx) return
+  const scale=canvas.clientWidth<600?1.4:2
+  canvas.width=750*scale
+  canvas.height=560*scale
+  ctx.scale(scale,scale)
+  ctx.translate(100,0)
+  ctx.globalCompositeOperation='lighter'
+  ctx.lineCap='round'
+  const rand=sequence(key)
+  const wobble=(n       )=>(rand()-.5)*2*n
+  const point=(x       ,y       )=>({x,y})
+  const start=spine[0]
+  const mint='#39f7a5', ice='#42cdfc', lime='#a7ffd0', gold='#ffd184'
+  const hue=(side       )=>side<0?(rand()<.78?mint:lime):(rand()<.7?ice:mint)
+
+  function mist(x       ,y       ,w       ,h       ,tint       ,alpha       ) {
+    const g=ctx .createRadialGradient(0,0,0,0,0,1)
+    g.addColorStop(0,tint);g.addColorStop(.38,tint+'68');g.addColorStop(1,tint+'00')
+    ctx .save()
+    ctx .translate(x,y);ctx .scale(w,h)
+    ctx .globalAlpha=alpha;ctx .fillStyle=g
+    ctx .fillRect(-1,-1,2,2)
+    ctx .restore()
+  }
+  function mote(x       ,y       ,r       ,tint       ,alpha       ){
+    ctx .beginPath();ctx .arc(x,y,r,0,Math.PI*2)
+    ctx .globalAlpha=alpha;ctx .fillStyle=tint;ctx .fill()
+  }
+  function light(x       ,y       ,r       ,tint       ){
+    mist(x,y,8*r,8*r,tint,.36)
+    mist(x,y,1.3*r,7*r,tint,.58)
+    mist(x,y,5*r,.8*r,tint,.6)
+    mote(x,y,.82*r,'#faffff',.95)
+  }
+  function draw([a,b,c,d]       ,tint       ,width       ,alpha       ){
+    ctx .globalAlpha=Math.min(1,alpha)
+    ctx .beginPath();ctx .moveTo(a.x,a.y)
+    ctx .bezierCurveTo(b.x,b.y,c.x,c.y,d.x,d.y)
+    ctx .strokeStyle=tint;ctx .lineWidth=width;ctx .stroke()
+  }
+  function braid(s       ,tint       ,width       ,fibers       ,spread       ){
+    draw(s,tint,width*5,.024);draw(s,tint,width*2,.065)
+    draw(s,tint,Math.max(.3,width*.44),.36)
+    for(let i=0;i<fibers;i++){
+      const hair=s.map((p,k)=>{
+        const amp=k===0?.16:k===3?.36:1
+        return point(p.x+wobble(spread)*amp,p.y+wobble(spread)*amp)
+      })
+      draw(hair,tint,.22+rand()*.64,.075+rand()*.29)
+    }
+  }
+  // Raízes, poeira e reflexo no plano da semente.
+  mist(start.x,start.y+17,282,19,mint,.10)
+  mist(start.x,start.y+10,102,29,ice,.17)
+  for(const side of [-1,1]){
+    for(let i=0;i<18;i++){
+      const dx=side*(34+rand()*230)
+      const end=point(start.x+dx,550-42*Math.abs(dx)/265+wobble(11))
+      const root       =[start,point(start.x+side*(8+rand()*40),start.y+42+wobble(14)),
+        point(start.x+dx*.58,497+wobble(31)),end]
+      const color=hue(side)
+      braid(root,color,1.3,5,13)
+      for(let k=0;k<6;k++){
+        const p=at(root,.15+.72*rand())
+        const branch       =[p,point(p.x+side*12,p.y+rand()*12),
+          point(p.x+side*24,p.y+rand()*25),point(p.x+side*rand()*70,p.y+rand()*26)]
+        draw(branch,color,rand()*.6+.23,.12+rand()*.24)
+      }
+    }
+    for(let i=0;i<500;i++){
+      const dx=side*rand()*260
+      mote(start.x+dx,start.y+24+wobble(29),.18+rand()*.8,hue(side),.55*rand()*(1-Math.abs(dx)/300))
+    }
+  }
+  // Fibras entrelaçadas no tronco. A linha principal determina a curvatura.
+  const stem=[start,...spine.slice(1).filter(p=>p.y>250)]
+  for(const side of [-1,1]){
+    const dx=side*(24+rand()*13)
+    const bend=stem[Math.floor(stem.length/2)].x
+    for(let i=0;i<7;i++){
+      const strand       =[point(start.x+wobble(7),start.y+6),
+        point(bend+dx+wobble(28),420),point(275-dx+wobble(45),342),
+        point(275+side*(22+rand()*60),224+wobble(36))]
+      braid(strand,hue(side),1.4,9,17)
+    }
+  }
+  // As pontas se dividem em ramos menores. Tamanho e direção variam com a semente.
+  function twig(p      ,angle       ,length       ,depth       ,tint       ){
+    const tip=point(p.x+Math.cos(angle)*length,p.y+Math.sin(angle)*length)
+    const bend=wobble(.44)
+    const s       =[p,point(p.x+Math.cos(angle+bend)*length*.44,p.y+Math.sin(angle+bend)*length*.44),
+      point(tip.x-Math.cos(angle-bend)*length*.34,tip.y-Math.sin(angle-bend)*length*.34),tip]
+    draw(s,tint,.28+.22*depth,.18+rand()*.33)
+    if(depth>0){
+      for(const dir of [-1,1]) twig(tip,angle+dir*(.21+rand()*.57),length*(.52+rand()*.23),depth-1,tint)
+      return
+    }
+    const r=rand()
+    if(r>.95) light(tip.x,tip.y,.55+rand()*.8,tint)
+    else if(r>.72) mist(tip.x,tip.y,8,8,tint,.11)
+    for(let j=0;j<5;j++){
+      const x=tip.x+wobble(8),y=tip.y+wobble(8)
+      mote(x,y,.22+rand()*.8,rand()>.92?gold:tint,.28+rand()*.54)
+    }
+  }
+  const tiers=Math.min(7,4+Math.floor(count/4))
+  for(const side of [-1,1]){
+    for(let i=0;i<tiers;i++){
+      const t=i/(tiers-1)
+      const color=hue(side)
+      const base=point(start.x+wobble(7),start.y+4)
+      const fork=point(275+side*(35+t*8)+wobble(11),348-t*142+wobble(23))
+      const end=point(275+side*(225-166*t+wobble(19)),247-146*t+wobble(21))
+      const stemPath       =[base,point(275+side*51+wobble(35),424),
+        point(275-side*25+wobble(14),fork.y+70),fork]
+      const limb       =[fork,point(fork.x+side*(37+rand()*32),fork.y-58),
+        point(end.x-side*46,end.y+87+wobble(24)),end]
+      braid(stemPath,color,2,6,16)
+      braid(limb,color,2.5,13,19)
+      mist(end.x,end.y,84,56,color,.08)
+      for(let j=0;j<9;j++){
+        const q=at(limb,.19+j*.094)
+        const angle=-Math.PI/2+side*(.24+wobble(.89))
+        const radius=30+rand()*37
+        const dest=point(q.x+Math.cos(angle)*radius,q.y+Math.sin(angle)*radius)
+        const tine       =[q,point(q.x+side*24,q.y-15),point(dest.x-side*6,dest.y+18),dest]
+        const shade=rand()>.3?color:hue(side)
+        braid(tine,shade,1,3,10)
+        twig(dest,angle,13+rand()*13,3,shade)
+        if(j%2===0) twig(at(tine,.58),angle+side*.84,16,2,shade)
+      }
+    }
+  }
+  // Dois fios dourados sem marcadores, independentes das conexões do Git.
+  for(const side of [-1,1]){
+    const line       =[point(275,357),point(275+side*38,280),
+      point(275+side*128,193),point(275+side*50,105)]
+    draw(line,gold,6,.035);draw(line,gold,1.1,.75)
+    draw([line[0],point(275+side*62,254),point(275+side*108,165),line[3]],gold,.6,.5)
+    for(let i=0;i<38;i++){
+      const p=at(line,rand())
+      mote(p.x+wobble(6),p.y+wobble(8),rand()*.9,gold,.66)
+    }
+  }
+  mist(start.x,start.y,53,38,mint,.33)
+  mist(start.x,start.y,184,2.1,lime,.54)
+  for(let i=0;i<55;i++){
+    const x=275+wobble(280),y=71+rand()*365
+    light(x,y,.35+rand()*.95,rand()<.20?gold:hue(x<275?-1:1))
+  }
+}
+
+
+
+
 export function layout(commits         ) {
+  const rand=sequence(commits.map(c=>c.id).join('/'))
+  const phase=rand()*Math.PI*2
   const seen = new Map               ()
   return commits.map((c,i) => {
     if (seen.has(c.id)) throw Error('Identificador repetido')
@@ -221,9 +448,11 @@ export function layout(commits         ) {
     })
     seen.set(c.id,i)
     const lane=c.lane??(c.branch==='main'?0:1)
-    const offset=[120,-120,188,-188,64,-64]
-    const x = lane===0 ? 261+18*Math.sin(i*1.3) : 261+offset[(lane-1)%offset.length]+16*Math.sin(i*1.3)
-    const y = 494-437*i/Math.max(1,commits.length-1)
+    const offset=[122,-122,189,-189,68,-68]
+    const t=i/Math.max(1,commits.length-1)
+    const x = lane===0 ? 275+(16+9*t)*Math.sin(phase+8*t)*Math.sin(Math.PI*t)
+      : 275+offset[(lane-1)%offset.length]+13*Math.sin(phase+8*t)
+    const y = 472-403*t
     return {x,y,links}
   })
 }
@@ -232,6 +461,9 @@ const esc = (s       ) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').repla
 const pad = (n       ) => String(n).padStart(2,'0')
 const date = (c       ) => c.date.split('-').reverse().join('/')
 const icons                       = {
+  fx:'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2V8M16 5H22',
+  folder:'M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18ZM2 10H22',
+  info:'M12 22a10 10 0 1 1 0-20a10 10 0 1 1 0 20M12 11V16M12 7V7.2',
   play:'M6 4L20 12L6 20Z', pause:'M8 5V19M16 5V19', prev:'M17 5L9 12L17 19M6 5V19',
   next:'M7 5L15 12L7 19M18 5V19', fit:'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15',
   plus:'M5 12H19M12 5V19', minus:'M5 12H19', close:'M5 5L19 19M5 19L19 5',
@@ -244,58 +476,57 @@ function button(id       ,label       ) {
   return `<button id="${id}" aria-label="${label}" title="${label}">${icon(id)}</button>`
 }
 
-// Fios decorativos sem marcadores. Só os caminhos de dados recebem pontos.
-function sky() {
-  let seed=263
-  const rand=()=> (seed=seed*16807%2147483647)/2147483647
-  let result=''
-  for(let i=0;i<460;i++)
-    result+=`<circle cx="${rand()*920-180}" cy="${rand()*560}" fill="#bbffef" r="${rand()*1.2}" opacity="${rand()*.72}"/>`
-  for(const side of [-1,1]) for(let i=0;i<72;i++){
-    const x=263+side*(45+rand()*230), y=25+rand()*155+Math.pow((x-263)/265,2)*115
-    const mid=265+side*(12+rand()*66)
-    const color=side<0?'#58f5b5':'#68dfed'
-    result+=`<path d="M261 494 C${mid} 402 ${231+rand()*69} 383 ${mid} ${y+110} S${x-side*22} ${y+104} ${x} ${y}" fill="none" stroke="${color}" opacity="${.05+rand()*.32}" stroke-width="${.35+rand()*.8}"/>
-    <path d="M261 494 Q${227+rand()*72} 526 ${x} ${519+rand()*47}" stroke="${color}" opacity=".13" fill="none"/>`
+// Poeira distante e pequenos vaga-lumes em movimento.
+function sky(key       ) {
+  const rand=sequence(key)
+  let markup=''
+  for(let i=0;i<470;i++) {
+    const x=Math.round(rand()*740-95),y=Math.round(rand()*550)
+    const size=i<24?1.25:rand()*.95+.15
+    const tint=i%5===0?'#ffe194':i%3===0?'#87dafb':'#b1ffdf'
+    const float=i<24?`class="dust" style="animation-delay:-${i*1.4}s;animation-duration:${6+i%5}s"`:''
+    markup+=`<circle ${float} cx="${x}" cy="${y}" r="${size.toFixed(2)}" fill="${tint}" opacity="${.2+rand()*.6}"/>`
   }
-  for(const side of [-1,1]) {
-    result+=`<path d="M261 414 C${261+side*28} 288 ${261+side*138} 204 ${261+side*65} 107" fill="none" stroke="#f8d890" opacity=".49" stroke-width="1.25"/>`
-  }
-  return result
+  return markup
 }
 
 export function mountTree(root            , demo         ) {
   let dispose=()=>{}
+  let effects=!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const show=(source             )=>{
     dispose()
-    dispose=display(root,source?.commits??demo,source,show)
+    dispose=display(root,source?.commits??demo,source,show,effects,value=>{effects=value})
   }
   show()
   return ()=>dispose()
 }
 
-function display(root            ,data         ,source                      ,show                            ) {
-  let pending                          
-  let fileRequest                          
+function display(root            ,data         ,source                      ,show                            ,effects        ,remember                      ) {
+  let pending
+  let fileRequest
   const repo=source?.repo??'odenirs/portfolio'
   const last=data.length-1, points=layout(data)
+  const seed=data.map(c=>c.id).join('/')
   let index=last, zoom=1, playing=false, timer=0
   root.innerHTML=`
-    <header><strong>${icon('branch')}GitTime</strong><span class="repo">${esc(repo)}</span><small>${source?'GitHub':'Demonstração'}</small><button id="open">Abrir repositório</button></header>
+    <header><strong>${icon('branch')}GitTime</strong><span class="repo">${esc(repo)}</span><small>${source?'GitHub':'Demonstração'}</small><button id="open">${icon('folder')}Abrir repositório</button></header>
     <main>
-      <section><label>${source?.partial?'HISTÓRICO PARCIAL':'HISTÓRICO DO PROJETO'} · ${data.length} ${data.length===1?'COMMIT':'COMMITS'}</label><h1>Árvore do Tempo</h1>
+      <section><label>${source?.partial?'HISTÓRICO PARCIAL':'HISTÓRICO DO PROJETO'} · ${data.length} ${data.length===1?'COMMIT':'COMMITS'}</label><h1>Árvore do <span>Tempo</span></h1>
         <div id="summary" aria-live="polite"></div>
-        <button id="details">Ver commit</button>
+        <button id="details">${icon('info')}Ver commit</button>
       </section>
       <div id="canvas">
+        <div id="scene">
+        <canvas id="canopy" aria-hidden="true"></canvas>
         <svg id="tree" viewBox="0 0 550 560" aria-label="Árvore de commits" role="group">
-          <g id="sky" aria-hidden="true">${sky()}</g><g id="edges"></g><g id="nodes"></g>
+          <g id="sky" aria-hidden="true">${sky(seed)}</g><g id="edges"></g><g id="nodes"></g>
         </svg>
-        <div id="zoom">${button('plus','Aproximar')}${button('minus','Afastar')}${button('fit','Enquadrar árvore')}</div>
+        </div>
+        <div id="zoom">${button('fx','Efeitos visuais')}${button('plus','Aproximar')}${button('minus','Afastar')}${button('fit','Enquadrar árvore')}</div>
       </div>
     </main>
     <footer><div class="buttons">${button('prev','Anterior')}${button('play','Reproduzir')}${button('next','Próximo')}</div>
-      <input type="range" min="0" max="${last}" aria-label="Posição no histórico">
+      <div id="track"><input type="range"  min="0" max="${last}" aria-label="Posição no histórico"><div class="marks" aria-hidden="true">${data.map(()=>'<span></span>').join('')}</div></div>
       <output></output>
       <select aria-label="Velocidade"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
     </footer>
@@ -312,15 +543,27 @@ function display(root            ,data         ,source                      ,sho
       </form>
       <button id="demo">Usar demonstração offline</button>
     </dialog>`
-  const el =                                (s       ) => root.querySelector   (s) 
+  const el =                                (s       ) => root.querySelector   (s)
   const slider=el                  ('input'), speed=el                   ('select')
   const dialog=el                   ('dialog')
-  const tree=el               ('#tree')
+  const scene=el('#scene')
+  const canopy=el                   ('#canopy')
+  const fx=el('#fx')
   const picker=el                   ('#picker')
   const field=el                  ('#url')
   const notice=el('#notice')
   const load=el                   ('#load')
   const primary=(i       )=>source?data[i].lane===0:data[i].branch==='main'
+  const spine=points.filter((_,i)=>i===0||primary(i))
+  if(canopy.getContext) drawCanopy(canopy,seed,spine,data.length)
+  function refreshEffects(){
+    root.classList.toggle('still',!effects)
+    fx.setAttribute('aria-pressed',String(effects))
+    fx.title=effects?'Desativar efeitos':'Ativar efeitos'
+    fx.setAttribute('aria-label',fx.title)
+  }
+  refreshEffects()
+  fx.onclick=()=>{effects=!effects;remember(effects);refreshEffects()}
   el('#open').onclick=()=>{
     select(index)
     notice.textContent=''
@@ -347,33 +590,63 @@ function display(root            ,data         ,source                      ,sho
     }finally{if(!signal.aborted) load.disabled=false}
   }
   el('#edges').innerHTML=points.map(({x,y,links},i)=>links.map(p=>{
-    const a=points[p], mid=(a.y+y)/2
-    const color=primary(i) && primary(p)?'#58f5b5':'#68dfed'
-    const path=`M${a.x} ${a.y} C${a.x} ${mid} ${x} ${mid} ${x} ${y}`
-    return `<g data-to="${i}" stroke="${color}" fill="none"><path d="${path}" opacity=".12" stroke-width="10"/><path d="${path}" stroke-width="2.8"/></g>`
+    const a=points[p], delta=y-a.y
+    const color=primary(i) && primary(p)?'#69ffc8':'#75dfff'
+    const path=`M${a.x} ${a.y} C${a.x} ${a.y+delta*.46} ${x} ${y-delta*.46} ${x} ${y}`
+    return `<g data-to="${i}" stroke="${color}" fill="none" stroke-linecap="round">
+      <path d="${path}" stroke="#001c21" opacity=".8" stroke-width="7"/>
+      <path d="${path}" opacity=".16" stroke-width="5"/>
+      <path class="link" d="${path}" pathLength="100" stroke-width="2"/>
+      <path class="energy" d="${path}" pathLength="100" stroke="white" stroke-width="2.6"/></g>`
   }).join('')).join('')
   el('#nodes').innerHTML=points.map(({x,y,links},i)=>{
     const c=data[i]
     const tag=source?(i===0&&source.partial?'início do período':c.merge?'merge':i===last?'atual':i===0?'início':''):
       c.tag || (links.length>1?'merge':i===6?'main':i===7?c.branch:i===0?'início':'')
-    const right=source?x<250:!!c.tag || c.branch!=='main'
-    return `<g class="node" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Commit ${i+1}, ${esc(c.message).replaceAll('"','&quot;')}" style="color:${c.tag?'#f8d890':primary(i)?'#58f5b5':'#68dfed'}">
-    <title>${esc(c.message)}</title><circle r="${last>12?14:19}" fill="transparent"/><circle class="ring" r="15" fill="none" stroke="currentColor"/>
-    <circle r="8" fill="#072221" stroke="currentColor" stroke-width="2"/><circle r="4" fill="white"/>
-    <text y="5" x="${right?25:-25}" text-anchor="${right?'start':'end'}" fill="currentColor">${esc(tag)}</text></g>`
+    const width=tag.length*(tag.length>10?10.6:9.65)+21
+    const right=source?((tag==='atual'&&x<435)||x<width+26):!!c.tag || c.branch!=='main'
+    const label=tag?`<g class="tag" transform="translate(${right?19:-19-width} 0)">
+      <rect y="-12" width="${width}" height="24" rx="7" fill="#051619" fill-opacity=".95" stroke="currentColor" stroke-opacity=".5"/>
+      <text y="4.8" x="${width/2}" text-anchor="middle" fill="currentColor">${esc(tag)}</text></g>`:''
+    return `<g class="node" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Commit ${i+1}, ${esc(c.message).replaceAll('"','&quot;')}" style="color:${c.tag?'#ffda85':primary(i)?'#63ffbf':'#76deff'}">
+    <title>${esc(c.message)}</title><circle r="${last>12?13:18}" fill="transparent"/>
+    <circle class="pulse" r="12" stroke="currentColor" fill="none"/>
+    <circle class="ring" r="13" fill="none" stroke="currentColor"/>
+    <circle class="core" r="7.3" fill="#041619" stroke="currentColor" stroke-width="2"/>
+    <circle r="3.8" fill="white"/>${label}</g>`
   }).join('')
   const nodes=root.querySelectorAll             ('.node')
+  const edges=root.querySelectorAll             ('[data-to]')
+  const track=el('#track')
+  let previous=-1
   function render() {
     const c=data[index]
+    const progression=last?index/last:1
     nodes.forEach((node,i)=>{
       node.style.display=i>index?'none':''
       node.classList.toggle('active',index===i)
+      node.setAttribute('aria-pressed',String(index===i))
     })
-    root.querySelectorAll             ('[data-to]').forEach(g=>g.style.display=Number(g.dataset.to)>index?'none':'')
-    el('#sky').style.opacity=String(.16+.84*index/Math.max(1,last))
+    edges.forEach(g=>{
+      const end=Number(g.dataset.to)
+      g.style.display=end>index?'none':''
+      g.classList.toggle('current',end===index)
+    })
     const {x,y}=points[index]
-    tree.setAttribute('viewBox',`${x*(1-1/zoom)} ${y*(1-1/zoom)} ${550/zoom} ${560/zoom}`)
-    el('#summary').innerHTML=`<code>${esc(c.branch)} · ${esc(c.id.slice(0,7))}</code><h2>${esc(c.message.slice(0,150))}</h2><p>${esc(c.author)} · ${esc(date(c))}</p>`
+    scene.style.transformOrigin=`${x/550*100}% ${y/560*100}%`
+    scene.style.transform=`scale(${zoom})`
+    // Com um único commit, exiba só a semente e suas raízes.
+    const growth=last?progression:0
+    scene.classList.toggle('reset',index===0 && previous>0)
+    const duration=playing?Math.min(980,1100/Number(speed.value)):420
+    scene.style.setProperty('--duration',duration+'ms')
+    canopy.style.setProperty('--reveal',(growth*100)+'%')
+    canopy.style.setProperty('--spread',String(.62+.38*growth))
+    track.style.setProperty('--progress',(progression*100)+'%')
+    if(previous!==index){
+      previous=index
+      el('#summary').innerHTML=`<code>${icon('branch')}${esc(c.branch)} <span>·</span> ${esc(c.id.slice(0,7))}</code><h2>${esc(c.message.slice(0,150))}</h2><p>${esc(c.author)} · ${esc(date(c))}</p>`
+    }
     slider.value=String(index)
     slider.setAttribute('aria-valuetext',`Commit ${index+1} de ${data.length}`)
     el('output').textContent=pad(index+1)+' / '+pad(data.length)
@@ -381,6 +654,8 @@ function display(root            ,data         ,source                      ,sho
     el                   ('#next').disabled=index===last
     el                   ('#play').disabled=last===0
     slider.disabled=last===0
+    el                   ('#plus').disabled=zoom>=2.5
+    el                   ('#minus').disabled=zoom<=.75
     el('#play').innerHTML=icon(playing?'pause':'play')
     el('#play').title=playing?'Pausar':index===last?'Reproduzir do início':'Reproduzir'
     el('#play').setAttribute('aria-label',el('#play').title)
